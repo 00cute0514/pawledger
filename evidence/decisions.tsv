@@ -1,0 +1,6 @@
+ts	phase	decision	why	evidence	result
+2026-12-23T02:30:16.700Z	data	Keep the supplied public cohort separate	The binary label contains no dates	ml/pipeline.py	11,537 rows verified against public CSV
+2026-12-23T02:48:10.714364+00:00	model	Repeat with grouped inputs	Identical profiles cross row folds	src/ml/report.json	Grouped AUC 0.762574
+2026-12-23T02:48:10.714364+00:00	allocation	Test the matching cutoff out of fold	The decision needs its own metric	notebook/petfinder_ai_fur_good.ipynb	1545 of 2850 selected cases had no recorded adoption
+2026-12-23T02:48:10.714364+00:00	browser	Split mobile comparison and paginate logs	The first editor exceeded the available height by 233 px	evidence/browser.json	80 states passed
+2026-12-23T02:48:10.714364+00:00	review	Leave independent release review open	Implementation role has no reviewer	evidence/CHECKS.md	Pending
