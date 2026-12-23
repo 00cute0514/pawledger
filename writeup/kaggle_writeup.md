@@ -65,4 +65,6 @@ Traffic Guard and the Care Ledger execute the exact same approval function (`eva
 Before scaling, I would randomize match offers within risk bands during a verified-shelter pilot and compare net incremental funds per visitor after refunds, alongside displaced gifts to non-matched animals, false blocks and time to verified care. A match that merely shifts donations without increasing completed care would fail that test.
 
 ---
+**Links**: [Live Sandbox](https://00cute0514.github.io/pawledger/) | [2-Min Demo](https://youtu.be/OfLlib-7nQE) | [GitHub Repo](https://github.com/00cute0514/pawledger)
+
 Written material is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); source code is licensed under the MIT License (see `LICENSE` and bundled `THIRD_PARTY_NOTICES.txt`).

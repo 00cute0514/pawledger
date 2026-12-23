@@ -19,6 +19,8 @@ Open the local URL printed by Vite. For development use `npm run dev`. Serve the
 
 Live educational sandbox (GitHub Pages): [https://00cute0514.github.io/pawledger/](https://00cute0514.github.io/pawledger/) (within GitHub Pages [limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits); keep live transactions and sensitive information off this educational sandbox).
 
+2-minute video walkthrough (YouTube): [https://youtu.be/OfLlib-7nQE](https://youtu.be/OfLlib-7nQE) (`1080p 30fps`, live sandbox + executed notebook walkthrough).
+
 ## Try a complete session
 
 1. On **Sponsor**, read the funding status badge (`1:1 Match available`, `Partial match`, `Direct completion`, `Task funded`, `Pool exhausted`, or `Direct funding`), confirm the RM 15 simulated gift, and inspect the RM 15 match, RM 30 total and RM 15 remaining in **Ledger**. Return to see `Direct completion` (RM 0 match, preserving the sponsor pool) and fund the remaining RM 15 (`Task funded`). Clicking **Funded / View ledger** opens that task's latest completed receipt and synchronizes pagination even when later blocked logs exist.
