@@ -8,39 +8,47 @@ All results below concern a local, CPU-only run. No payment, live deployment, co
 | --- | --- |
 | Public input | 11,537 rows, 10,109 distinct input profiles and 8,457 positive labels |
 | SHA-256 | 449c7aea0f1836b2328c279fd6372195c700fda12011b7ead01b3e0f76b6ac91 |
-| Training | 9.412 seconds for the saved notebook pipeline with local input and two LightGBM threads. Excludes imports and package installation. |
-| Saved notebook | All 8 Python cells executed. Fresh replays including imports took 11.344 and 15.300 seconds. All three JSON files matched byte for byte. |
+| Training | 9.018 seconds for the saved notebook pipeline with local input and two LightGBM threads. Excludes imports and package installation. |
+| Saved notebook replay | All 8 Python cells replayed into an isolated temp directory (`PAW_OUT`). All 3 LF-normalized UTF-8 JSON artifacts matched byte-for-byte and SHA-256 with shipped files untouched (verified on a clean Windows `git archive` extraction on first run). |
 | Five outer folds | Held-out counts 2,308, 2,308, 2,307, 2,307 and 2,307. Every row scored once. |
 | Main model | ROC AUC 0.764392, AP 0.892065, Brier 0.161435, ECE 0.009815 |
 | Grouped repeat | ROC AUC 0.762574, AP 0.891426, Brier 0.162163, ECE 0.008479 |
 | Held-out match rule | 1,545 historical non-adoptions among 2,850 flagged cases. Precision 54.21%, recall 50.16%, prevalence ratio 2.0306. |
-| Final matching pool | Inclusive threshold 0.401956609 on non-adoption risk. 2,885 of 11,537 training records qualify. Each outer fold uses its own threshold. |
-| Python against TypeScript | 1,300 comparisons, maximum absolute difference 2.220446049250313e-16. Inputs cover the four displayed rows, 256 seeded samples and four individual edits to each. |
-| Scoring time | Five warmed runs of 1,300 scores in ego-browser. Median batch 5.7 ms, range 5.1 to 6.8 ms. Median mean per score 0.00438 ms. Excludes rendering, I/O and image decoding. |
-| Test commands | Python pytest 5 passed, Vitest 9 passed. TypeScript and Vite production build passed. |
+| Final matching pool | Exact raw tree margin cutoff `margin <= 0.43837753043233507` (equivalent to inclusive risk cutoff `0.401956609` because Platt slope > 0). 2,885 of 11,537 records qualify identically across Python, Node 26 and Chromium, including boundary tie row 4,982 (zero-based 4981). |
+| Python against TypeScript | 1,300 edit comparisons (max abs diff `2.220446049250313e-16`), boundary row 4,982 and neighbors bit-exact on raw margin, plus full 11,537-row eligibility bitset SHA-256 parity and match quote parity. |
+| Guard and Ledger parity | Single shared approval function (`evaluateDecision`) verified across all 4 traffic patterns (96 events): Regular 0/24 blocked, Rapid burst 21/24, RM 1 spam 24/24 (22 risk-flagged, 24 invalid amount), Repeated amount 21/24. |
+| Bundle and notices | Total `dist` size 1,284,145 bytes (1.22 MB; optimized 799 KB WebP portrait saved 78.8% vs 3.78 MB PNG). `dist/THIRD_PARTY_NOTICES.txt` (16,598 bytes) bundles full MIT/ISC/SIL OFL 1.1 texts and is cached offline by `sw.js`. |
+| Test commands | Python `pytest -v ml` 7/7 passed, `vitest run --reporter=verbose` 14/14 passed, `tsc --noEmit`, `vite build` (1,748 modules) and `node sw.mjs` passed. |
 
-The [notebook](../notebook/petfinder_ai_fur_good.ipynb) shows all baselines, including the difference between a hard majority and training prevalence. See the [full report](../src/ml/report.json) for fold results, subgroup errors and feature permutation. The [timing runs](timing.json) use the same scoring source bundled with [the timing test](../tests/timing.ts). Each batch checks its predictions against native Python. The measurement supports sub-millisecond average scoring on this system only.
+The [notebook](../notebook/petfinder_ai_fur_good.ipynb) shows all baselines, including the difference between a hard majority and training prevalence. See the [full report](../src/ml/report.json) for fold results, subgroup errors, feature permutation and cost assumptions (including realistic RM 15/30/65 button mixes and Optimistic's 13.89% effective match rate under the RM 500 cap).
 
 ## Browser checks
 
-The matrix ran on the production output in a dedicated ego-browser space. The browser bypassed service workers and HTTP cache for these online checks. [Machine-readable results](browser.json) contain 80 states across the root and project prefix with 48 network responses. There were zero console errors, uncaught page exceptions, HTTP failures or failed resource loads. Document and main panel overflow were computed separately as scroll size minus client size. No monitored control exceeded its width.
+The matrix ran on the production output in a dedicated ego-browser space. The browser bypassed service workers and HTTP cache for online checks. [Machine-readable results](browser.json) contain 101 states across `/` and `/pawledger/` with 0 console errors, 0 uncaught page exceptions, 0 HTTP failures and 0 failed resource loads. Document and main panel overflow were measured separately as scroll size minus client size. No monitored control exceeded its width.
 
 | Size | Horizontal and vertical excess |
 | --- | --- |
-| 1440 × 900 | 0 px and 0 px on both paths |
-| 1280 × 720 | 0 px and 0 px on both paths |
-| 390 × 844 | 0 px and 0 px on both paths |
+| 1440 x 900 | 0 px and 0 px on both paths (including 3+ and 9+ paged receipts) |
+| 1280 x 720 | 0 px and 0 px on both paths (including 3+ and 9+ paged receipts) |
+| 390 x 844 | 0 px and 0 px on both paths (including 3+ and 9+ paged receipts, single-line pager) |
 
-The [test](../tests/verify.mjs) checks partial and full funding, a rejected negative age, custom scoring, regular and burst traffic, all three budgets, invalid file rejection, image processing and the longest breed name. The upload fixture is the 1536 × 1024 illustration. Its second photo count moves the reference prediction from 27.3% to 31.9%. The photo clinic does not classify animal identity. No accuracy claim is made for the six coaching heuristics.
+The [test](../tests/verify.mjs) verifies:
+- All 4 matching states (1:1 match, partial match by task and by pool, pool exhausted, direct funding)
+- Receipt #1 showing `RM 30 of RM 45` and `RM 15 remaining`
+- `Funded / View ledger` opening the exact completed receipt (#2, RM 45) and synchronized page even with trailing blocked logs, plus pagination-to-selection sync and back-navigation sync
+- All 4 Guard patterns matching live Ledger rules
+- Negative age rejection, `Unspecified breed (0)` display without mutating raw code `0`, `Cat + Shih Tzu` species-breed mismatch warning, `days freed` vs `more days` sign labels and hiding day estimates at slider 0
+- Rejection of non-image files, 1024x1024 fully transparent PNG and 640x480 solid white PNG with zero photo-count or probability change
+- Explicit photo-retention checkbox on profile cloning and persistent case identifiers on mobile (`Local N / Local photo`)
+- In-app `THIRD_PARTY_NOTICES.txt` viewer online and offline
+- Live browser eligibility and RM 15 + RM 15 match on boundary tie row 4,982 (zero-based 4981)
 
-The first mobile pass found excess heights of 233, 97, 48 and 38 px for the editor, clinic, costs and guard respectively. Separating comparison from mobile editing and adjusting layout resolved them. A later 8 px excess on the longest breed led to fixed arrow widths and a compact long title. Both transaction and traffic logs use pages. No page content is hidden to force a passing measurement.
+[Offline evidence](offline.json) records all 6 offline combinations (`/` and `/pawledger/` x 3 viewports) after shutting down the loopback server (`127.0.0.1:48173` closed), with HTTP cache disabled and `navigator.onLine === false`: full reload, receipt creation, profile creation and offline `THIRD_PARTY_NOTICES.txt` modal reading all succeeded with 0 errors. Test service workers and `pawledger/` caches were unregistered and removed (`remainingSw: 0`, `remainingPawCaches: 0`), and the task space closed cleanly in a separate round.
 
-The iframe test wrapper initially requested an absent favicon. Giving it the app icon resolved that separate 404. [Offline evidence](offline.json) records the final build after activating the updated worker, disabling the network, reloading and opening Profile on both paths. An iframe also rendered the sponsor view. A prior worker remained active until its controlled document closed. The isolated space closed with no tabs retained.
-
-Eleven [screenshots](screens) produced 16 native tiles at a maximum side of 900 pixels with 32 pixels of requested overlap. All were inspected at native resolution. Changed tiles were inspected again after layout fixes. Unchanged tiles matched pixel for pixel. The original portrait received four more native tile checks. The mobile replacement action moved beside the photo to leave the subject visible.
+All 12 updated [screenshots](screens), the optimized WebP portrait and the 1600x900 editorial [cover](../writeup/cover_16x9.png) were inspected at native 1:1 resolution (with `slice_1to1.py` 900px tiles for assets exceeding 960px).
 
 ## Release limits
 
-The threat model covers routine user input, overspending, rapid requests and session mistakes. Browser-only controls are bypassable. They cannot secure a real transaction. The model does not estimate causal uplift, shelter duration or donation conversion. Prices, stay gaps and budgets are assumptions.
+The threat model covers routine user input, overspending, rapid requests and session mistakes. Browser-only controls are bypassable and cannot secure real transactions. The model does not estimate causal uplift, shelter duration or donation conversion. Prices, stay gaps and budgets are planning assumptions.
 
-The two optional competition training files were absent. Their real-data runs remain unverified. The public sample was verified against Google's hosted bytes. Kaggle execution and publication are untested. The writeup has 1,150 whitespace tokens including Markdown delimiters. The walkthrough is a script only. The [official requirements](https://www.kaggle.com/competitions/petfinder-ai-fur-good/overview) also call for a public notebook, running project, source link, cover, screenshots and YouTube walkthrough. The submission form required identity verification. No final form or separate FAQ was verified. Independent release review is pending with the parent task.
+The two optional competition training files were absent. External publication (GitHub push, public demo deployment, YouTube walkthrough recording and Kaggle submission) remains reserved for the parent release step after R2 audit approval.

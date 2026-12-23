@@ -1,4 +1,4 @@
-import React, { useState, useRef } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import {
   HandHeart,
@@ -19,6 +19,10 @@ import {
   ArrowLeftRight,
   ImageUp,
   PencilLine,
+  FileText,
+  X,
+  AlertTriangle,
+  Wifi,
 } from "lucide-react";
 import {
   profiles,
@@ -34,9 +38,19 @@ import {
   pct,
   points,
   rm,
+  formatBreed,
+  speciesMismatch,
   type Profile,
 } from "./model";
-import { record, quote, gifts, simulate, pool, type Entry } from "./ledger";
+import {
+  record,
+  quote,
+  gifts,
+  simulate,
+  pool,
+  findTaskReceiptIndex,
+  type Entry,
+} from "./ledger";
 import { readPhoto } from "./photo";
 import report from "./ml/report.json";
 import "@fontsource-variable/dm-sans";
@@ -74,13 +88,15 @@ type Picture = Awaited<ReturnType<typeof readPhoto>>;
 type Case = { id: string; p: Profile; picture?: Picture };
 const library = profiles.map((p, i): Case => ({ id: sample(i), p }));
 const initialTask = (p: Profile) => care.findIndex((_, i) => active(p, i));
+
 function Bar({ value }: { value: number }) {
   return (
     <div className="bar">
-      <span style={{ width: value * 100 + "%" }} />
+      <span style={{ width: Math.max(0, Math.min(1, value)) * 100 + "%" }} />
     </div>
   );
 }
+
 function Pair({ name, v }: { name: string; v: React.ReactNode }) {
   return (
     <div className="pair">
@@ -90,18 +106,75 @@ function Pair({ name, v }: { name: string; v: React.ReactNode }) {
   );
 }
 
+function matchCopy(q: ReturnType<typeof quote>) {
+  if (q.matchState === "direct") {
+    return {
+      badge: "Direct funding",
+      tone: "direct",
+      text: "Matching is reserved for the highest-risk quarter. Your gift funds the selected task directly.",
+    };
+  }
+  if (q.matchState === "exhausted") {
+    return {
+      badge: "Pool exhausted",
+      tone: "exhausted",
+      text: "This profile qualifies, but the RM 500 sponsor pool is exhausted. Your gift now funds the task directly.",
+    };
+  }
+  if (q.matchState === "partial") {
+    if (q.matchLimit === "pool") {
+      return {
+        badge: "Partial match",
+        tone: "partial",
+        text: `Partial match: only ${rm(q.balance)} remains in the sponsor pool, so your ${rm(q.paid)} gift receives a ${rm(q.match)} match.`,
+      };
+    }
+    if (q.match > 0) {
+      return {
+        badge: "Partial match",
+        tone: "partial",
+        text: `Partial match: capped at ${rm(q.match)} by the task's remaining balance (${rm(q.due)} left).`,
+      };
+    }
+    return {
+      badge: "Partial match",
+      tone: "partial",
+      text: `Direct completion: your ${rm(q.paid)} gift closes the remaining ${rm(q.due)} balance alone, saving the sponsor pool.`,
+    };
+  }
+  if (q.due === 0) {
+    return {
+      badge: "1:1 Match available",
+      tone: "full",
+      text: `Highest-risk quarter. This task is fully funded; ${rm(q.balance)} remains in the sponsor pool.`,
+    };
+  }
+  return {
+    badge: "1:1 Match available",
+    tone: "full",
+    text: "This profile falls in the highest-risk quarter. A local pet food sponsor matches your gift 1:1.",
+  };
+}
+
 function Editor({
   profile,
+  currentPicture,
   save,
 }: {
   profile: Profile;
-  save: (p: Profile) => void;
+  currentPicture?: Picture;
+  save: (p: Profile, picture?: Picture) => void;
 }) {
   const [draft, set] = useState(profile);
   const [compare, setCompare] = useState(false);
   const [gap, setGap] = useState(30);
   const [invalid, setInvalid] = useState<string[]>([]);
+  const [keepPhoto, setKeepPhoto] = useState(Boolean(currentPicture));
   const prob = score(draft);
+  const mismatch = speciesMismatch(draft);
+  const handleSave = () => {
+    if (!invalid.length) save(draft, keepPhoto ? currentPicture : undefined);
+  };
   return (
     <section className={"spread editor " + (compare ? "compare" : "")}>
       <div className="switcher choices">
@@ -115,7 +188,7 @@ function Editor({
       <form
         onSubmit={(e) => {
           e.preventDefault();
-          if (!invalid.length) save(draft);
+          handleSave();
         }}
       >
         <h1>Animal profile</h1>
@@ -146,11 +219,14 @@ function Editor({
                   />
                 ) : (
                   <select
+                    aria-label={captions[key]}
                     value={draft[key]}
                     onChange={(e) => set({ ...draft, [key]: e.target.value })}
                   >
                     {categories[key as keyof typeof categories].map((o) => (
-                      <option key={o}>{o}</option>
+                      <option key={o} value={o}>
+                        {key === "Breed1" ? formatBreed(o) : o}
+                      </option>
                     ))}
                   </select>
                 )}
@@ -158,6 +234,34 @@ function Editor({
             ),
           )}
         </div>
+        {mismatch && (
+          <p className="warning" role="status">
+            <AlertTriangle /> <span>{mismatch}</span>
+          </p>
+        )}
+        {draft.Breed1 === "0" && (
+          <small className="breedNote">
+            Unspecified breed (0) preserves an uncoded historical PetFinder
+            record.
+          </small>
+        )}
+        {currentPicture && (
+          <label className="checkRow">
+            <input
+              type="checkbox"
+              checked={keepPhoto}
+              onChange={(e) => setKeepPhoto(e.target.checked)}
+            />
+            <span>
+              Keep attached local photo on new case
+              <small>
+                {keepPhoto
+                  ? "The new local case keeps this photo; the original stays unchanged."
+                  : "The new local case switches back to the species illustration."}
+              </small>
+            </span>
+          </label>
+        )}
         <button className="primary" disabled={invalid.length > 0}>
           {invalid.length ? "Check highlighted fields" : "Use this profile"}{" "}
           <ArrowRight />
@@ -167,15 +271,16 @@ function Editor({
         <h2>What might change?</h2>
         {invalid.length ? (
           <p>
-            Enter whole numbers within the limits. Age 0–255, fee 0–2,000,
-            photos 0–30.
+            Enter whole numbers within the limits. Age 0-255, fee 0-2,000,
+            photos 0-30.
           </p>
         ) : (
           <>
             <Pair name="Estimated adoption" v={pct(prob)} />
             {changes.map((item) => {
               const after = score(item.change(draft)),
-                d = after - prob;
+                d = after - prob,
+                days = d * gap;
               return (
                 <div className="change" key={item.name}>
                   <span>
@@ -186,7 +291,15 @@ function Editor({
                   </span>
                   <b>
                     {points(d)}
-                    <small>{(d * gap).toFixed(2)} days freed</small>
+                    {gap > 0 && (
+                      <small>
+                        {Math.abs(days) < 0.005
+                          ? "0.00 days change"
+                          : days > 0
+                            ? days.toFixed(2) + " days freed"
+                            : Math.abs(days).toFixed(2) + " more days"}
+                      </small>
+                    )}
                   </b>
                 </div>
               );
@@ -200,19 +313,22 @@ function Editor({
                 value={gap}
                 onChange={(e) => setGap(+e.target.value)}
               />
-              {gap} d
+              {gap === 0 ? "Off (0 d)" : gap + " d"}
             </label>
             <small>
               One change at a time. Photo sessions bring the count to at least
-              five. Days freed = assumed gap × probability change. No dates or
-              causal effects were observed. Ask a vet about care.
+              five.{" "}
+              {gap > 0
+                ? "Day estimates = assumed gap x probability change (positive = days freed, negative = more days)."
+                : "Set stay gap above 0 days to view hypothetical stay changes."}{" "}
+              No dates or causal effects were observed. Ask a vet about care.
             </small>
           </>
         )}
         <button
           className="primary mobileSave"
           disabled={invalid.length > 0}
-          onClick={() => save(draft)}
+          onClick={handleSave}
         >
           Use this profile <ArrowRight />
         </button>
@@ -279,7 +395,7 @@ function Photos({
           )}
           <span>
             {busy
-              ? "Reading pixels…"
+              ? "Reading pixels..."
               : pic
                 ? "Replace photo"
                 : "Choose a photo"}
@@ -290,7 +406,7 @@ function Photos({
       {pic && tip ? (
         <article className="sheet">
           <h2>
-            {pic.width} × {pic.height} px
+            {pic.width} x {pic.height} px
           </h2>
           <div className="metrics">
             {pic.metrics.map((m) => (
@@ -310,7 +426,8 @@ function Photos({
               : "Check that both eyes are clear at full size."}
           </p>
           <small>
-            Scores use pixel heuristics. Only photo count affects the model.
+            Scores use transparent pixel heuristics. Blank or transparent files
+            are rejected. Only photo count affects the model.
           </small>
           <button
             className="primary"
@@ -337,12 +454,13 @@ function Photos({
             little room above the ears.
           </p>
           <p>
-            We measure focus, exposure, contrast, framing, colour and
+            We measure sharpness (focus), brightness (exposure), tone range
+            (contrast), central detail (framing), colour richness and
             resolution. You decide whether to add the shot.
           </p>
           <small>
-            The checks cannot identify a pet or judge its health. The model uses
-            photo count only.
+            The checks cannot identify a pet or judge its health. Blank or fully
+            transparent files are rejected. The model uses photo count only.
           </small>
         </article>
       )}
@@ -350,18 +468,35 @@ function Photos({
   );
 }
 
-function Pages({ items, limit }: { items: React.ReactNode[]; limit: number }) {
-  const [page, set] = useState(0);
+function Pages({
+  items,
+  limit,
+  page: controlledPage,
+  onPageChange,
+}: {
+  items: React.ReactNode[];
+  limit: number;
+  page?: number;
+  onPageChange?: (nextPage: number) => void;
+}) {
+  const [innerPage, setInnerPage] = useState(0);
   const count = Math.ceil(items.length / limit);
+  const rawPage = controlledPage ?? innerPage;
+  const page = count > 0 ? Math.max(0, Math.min(rawPage, count - 1)) : 0;
+  const setPage = (next: number) => {
+    if (onPageChange) onPageChange(next);
+    else setInnerPage(next);
+  };
   return (
     <>
       {items.slice(page * limit, (page + 1) * limit)}
       {count > 1 && (
         <div className="pager">
           <button
+            type="button"
             aria-label="Previous page"
             disabled={page === 0}
-            onClick={() => set(page - 1)}
+            onClick={() => setPage(page - 1)}
           >
             <ChevronLeft />
           </button>
@@ -369,9 +504,10 @@ function Pages({ items, limit }: { items: React.ReactNode[]; limit: number }) {
             Page {page + 1} of {count}
           </span>
           <button
+            type="button"
             aria-label="Next page"
             disabled={page === count - 1}
-            onClick={() => set(page + 1)}
+            onClick={() => setPage(page + 1)}
           >
             <ChevronRight />
           </button>
@@ -381,9 +517,42 @@ function Pages({ items, limit }: { items: React.ReactNode[]; limit: number }) {
   );
 }
 
-function Ledger({ log, back }: { log: Entry[]; back: () => void }) {
-  const [id, setId] = useState(log.length - 1);
-  const entry = log[id];
+function Ledger({
+  log,
+  initialId,
+  back,
+}: {
+  log: Entry[];
+  initialId: number;
+  back: (entry?: Entry) => void;
+}) {
+  const limit = 2;
+  const clampId = (target: number) =>
+    log.length ? Math.max(0, Math.min(target, log.length - 1)) : -1;
+  const pageForId = (targetId: number) =>
+    targetId >= 0 ? Math.floor((log.length - 1 - targetId) / limit) : 0;
+
+  const startId = clampId(initialId);
+  const [id, setId] = useState(startId);
+  const [page, setPage] = useState(pageForId(startId));
+
+  useEffect(() => {
+    const nextId = clampId(initialId);
+    setId(nextId);
+    setPage(pageForId(nextId));
+  }, [initialId, log.length]);
+
+  const entry = id >= 0 ? log[id] : undefined;
+  const remaining = entry
+    ? Math.max(0, care[entry.index].cost - entry.funded)
+    : 0;
+
+  const handlePageChange = (nextPage: number) => {
+    setPage(nextPage);
+    const firstIdOnPage = log.length - 1 - nextPage * limit;
+    if (firstIdOnPage >= 0) setId(firstIdOnPage);
+  };
+
   return (
     <section className="spread ledger">
       <div>
@@ -391,20 +560,27 @@ function Ledger({ log, back }: { log: Entry[]; back: () => void }) {
         <p>Simulated receipts for this tab. Reloading starts a new session.</p>
         <div className="history">
           <Pages
-            limit={2}
-            items={[...log].reverse().map((e, i) => (
-              <button
-                aria-pressed={id === log.length - i - 1}
-                key={i}
-                onClick={() => setId(log.length - i - 1)}
-              >
-                <span>
-                  #{log.length - i} / {e.caseId}
-                  <small>{care[e.index].name}</small>
-                </span>
-                <b>{e.reason ? "Blocked" : rm(e.paid + e.match)}</b>
-              </button>
-            ))}
+            limit={limit}
+            page={page}
+            onPageChange={handlePageChange}
+            items={[...log].reverse().map((e, i) => {
+              const origIdx = log.length - i - 1;
+              return (
+                <button
+                  type="button"
+                  className="historyItem"
+                  aria-pressed={id === origIdx}
+                  key={origIdx}
+                  onClick={() => setId(origIdx)}
+                >
+                  <span>
+                    #{origIdx + 1} / {e.caseId}
+                    <small>{care[e.index].name}</small>
+                  </span>
+                  <b>{e.reason ? "Blocked" : rm(e.paid + e.match)}</b>
+                </button>
+              );
+            })}
           />
         </div>
         {!entry && (
@@ -413,8 +589,11 @@ function Ledger({ log, back }: { log: Entry[]; back: () => void }) {
             works.
           </p>
         )}
-        <button className="link" onClick={back}>
-          <ChevronLeft /> Back to care
+        <button className="link" onClick={() => back(entry)}>
+          <ChevronLeft />{" "}
+          {entry
+            ? `Back to ${entry.caseId} / ${care[entry.index].name}`
+            : "Back to care"}
         </button>
       </div>
       {entry ? (
@@ -428,13 +607,20 @@ function Ledger({ log, back }: { log: Entry[]; back: () => void }) {
             name="Task total"
             v={rm(entry.funded) + " of " + rm(care[entry.index].cost)}
           />
+          <Pair
+            name="Remaining"
+            v={remaining > 0 ? rm(remaining) + " remaining" : "RM 0 (funded)"}
+          />
           <Pair name="Abuse score" v={entry.risk + "/100"} />
           <p role="status">
             {entry.reason
-              ? entry.reason + ". Wait 10 seconds and try again."
-              : entry.funded === care[entry.index].cost
+              ? entry.reason +
+                (entry.risk >= 60
+                  ? ". Wait 10 seconds and try again."
+                  : ". Choose RM 15, 30 or 65 on an open task.")
+              : remaining === 0
                 ? "Fully funded. Care is still pending."
-                : "Partly funded. Held for this task."}
+                : `${rm(remaining)} remaining. Held for this task.`}
           </p>
           <small>
             After care, estimated adoption moves from {pct(entry.prob)} to{" "}
@@ -462,15 +648,17 @@ function Guard() {
   const [run, setRun] = useState(0);
   const events = simulate(type);
   const blocked = events.filter((e) => e.blocked).length;
+  const riskFlagged = events.filter((e) => e.riskBlocked).length;
+  const invalidCount = events.filter((e) => !e.validAmount).length;
   return (
     <section className="spread">
       <div>
         <h1>Traffic guard</h1>
         <p>
-          Test 24 attempts against the live rules without spending from the
-          pool.
+          Test 24 attempts against the exact ledger approval rules without
+          spending from the pool.
         </p>
-        <div className="choices">
+        <div className="choices guardChoices">
           {["Regular gifts", "Rapid burst", "RM 1 spam", "Repeated amount"].map(
             (name, i) => (
               <button
@@ -490,9 +678,9 @@ function Guard() {
           Run traffic test <ShieldCheck />
         </button>
         <p>
-          Block at 60 points. Four attempts in 3 seconds score 80. Four
-          identical amounts or three gifts below RM 5 in 10 seconds score 60 or
-          65. Scores cap at 100.
+          Shared ledger rules: only RM 15, 30 or 65 are valid, and risk scores
+          at 60+ block (4 attempts in 3s = 80; 4 identical amounts = 60; 3 gifts
+          under RM 5 in 10s = 65; cap 100).
         </p>
         <small>
           Local controls can be reset. Real payments need server checks.
@@ -505,14 +693,30 @@ function Guard() {
         {run ? (
           <>
             <Pair name="Allowed" v={24 - blocked + " of 24"} />
+            <Pair
+              name="Triggers"
+              v={`Risk ${riskFlagged} / Invalid amount ${invalidCount}`}
+            />
             <div
               className="traffic"
               role="img"
               aria-label={blocked + " blocked of 24"}
             >
               {events.map((e) => (
-                <span key={e.at} className={e.blocked ? "blocked" : ""} />
+                <span
+                  key={e.at}
+                  className={e.blocked ? "blocked" : "allowed"}
+                  title={`${e.at / 1000}s / ${rm(e.amount)} — ${e.allowed ? "Allow" : e.reason} (risk ${e.risk})`}
+                />
               ))}
+            </div>
+            <div className="trafficLegend" aria-hidden="true">
+              <span>
+                <i className="swatch allowed" /> Allowed
+              </span>
+              <span>
+                <i className="swatch blocked" /> Blocked
+              </span>
             </div>
             <div className="audit">
               <Pages
@@ -522,7 +726,7 @@ function Guard() {
                   <Pair
                     key={e.at}
                     name={e.at / 1000 + "s / " + rm(e.amount)}
-                    v={(e.reason || "Allow") + " / " + e.risk}
+                    v={(e.allowed ? "Allow" : e.reason) + " / " + e.risk}
                   />
                 ))}
               />
@@ -536,9 +740,10 @@ function Guard() {
   );
 }
 
-function Costs() {
+function Costs({ openNotices }: { openNotices: () => void }) {
   const [level, set] = useState(1);
   const r = report.economics[level];
+  const capped = r.match < r.gifts * r.matchedShare;
   return (
     <section className="spread costs">
       <div>
@@ -559,11 +764,25 @@ function Costs() {
           ))}
         </div>
         <Pair name="Conversion" v={r.donors / 10 + "%"} />
-        <Pair name="One gift each" v={rm(r.gift)} />
-        <Pair name="Matched volume" v={pct(r.matchedShare)} />
+        <Pair name="Mean gift" v={rm(r.gift)} />
+        <small className="mixNote">
+          Button mix ({r.donors} donors): {r.mix}
+        </small>
+        <Pair
+          name="Effective match"
+          v={
+            capped
+              ? `${(r.effectiveShare * 100).toFixed(2)}% (${pct(r.matchedShare)} pre-cap)`
+              : pct(r.effectiveShare)
+          }
+        />
         <Pair name="Sponsor cap" v={rm(pool)} />
         <p>
           Static preview with local scoring costs USD 0.00 within free limits.
+          Conversion assumptions need a live pilot A/B test.{" "}
+          <button type="button" className="inline" onClick={openNotices}>
+            Third-party &amp; font licenses
+          </button>
         </p>
       </div>
       <article className="sheet">
@@ -577,12 +796,67 @@ function Costs() {
         <Pair name="Processing" v={rm(r.fees)} />
         <Pair name="Cloud allowance" v={rm(r.cloud)} />
         <p>
-          3% + RM 1 per gift. Free sponsor settlement. Cloud budget in RM covers
-          API (45), storage (30) and monitoring (15).
+          3% + RM 1 per gift; free sponsor settlement. RM 90 cloud allowance
+          (~USD 20): serverless API (RM 45), managed Postgres (RM 30), logging
+          and alerts (RM 15).
         </p>
         <small>Excludes labour, taxes, disputes and compliance.</small>
       </article>
     </section>
+  );
+}
+
+function NoticesModal({
+  text,
+  loading,
+  error,
+  close,
+}: {
+  text: string;
+  loading: boolean;
+  error: string;
+  close: () => void;
+}) {
+  return (
+    <div
+      className="modalBackdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="notices-title"
+      onClick={(e) => {
+        if (e.target === e.currentTarget) close();
+      }}
+    >
+      <div className="modalCard">
+        <div className="modalHead">
+          <h2 id="notices-title">Third-party &amp; font notices</h2>
+          <button type="button" aria-label="Close notices" onClick={close}>
+            <X />
+          </button>
+        </div>
+        <div className="modalSub">
+          <small>
+            Bundled offline inside this build for React, React DOM, scheduler,
+            Lucide/Feather and SIL OFL 1.1 fonts.
+          </small>
+          <a
+            className="inline"
+            href="./THIRD_PARTY_NOTICES.txt"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open raw text file
+          </a>
+        </div>
+        {loading ? (
+          <p>Loading notices...</p>
+        ) : error ? (
+          <p role="alert">{error}</p>
+        ) : (
+          <pre className="noticesText">{text}</pre>
+        )}
+      </div>
+    </div>
   );
 }
 
@@ -593,6 +867,67 @@ function App() {
   const [index, task] = useState(0);
   const [amount, gift] = useState(15);
   const [log, setLog] = useState<Entry[]>([]);
+  const [ledgerFocus, setLedgerFocus] = useState(-1);
+  const [swState, setSwState] = useState<"ready" | "installing" | "online">(
+    "online",
+  );
+  const [noticesOpen, setNoticesOpen] = useState(false);
+  const [noticesText, setNoticesText] = useState("");
+  const [noticesLoading, setNoticesLoading] = useState(false);
+  const [noticesError, setNoticesError] = useState("");
+
+  useEffect(() => {
+    if (
+      !import.meta.env.PROD ||
+      !("serviceWorker" in navigator) ||
+      window.top !== window
+    ) {
+      setSwState("online");
+      return;
+    }
+    let mounted = true;
+    setSwState(navigator.serviceWorker.controller ? "ready" : "installing");
+    navigator.serviceWorker
+      .register("./sw.js")
+      .then((reg) => {
+        if (!mounted) return;
+        if (reg.active || navigator.serviceWorker.controller) {
+          setSwState("ready");
+        }
+        const worker = reg.installing || reg.waiting;
+        if (worker) {
+          worker.addEventListener("statechange", () => {
+            if (mounted && worker.state === "activated") setSwState("ready");
+          });
+        }
+      })
+      .catch(() => {
+        if (mounted) setSwState("online");
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  const openNotices = () => {
+    setNoticesOpen(true);
+    if (noticesText || noticesLoading) return;
+    setNoticesLoading(true);
+    setNoticesError("");
+    fetch("./THIRD_PARTY_NOTICES.txt")
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.text();
+      })
+      .then((t) => setNoticesText(t))
+      .catch(() =>
+        setNoticesError(
+          "Could not load THIRD_PARTY_NOTICES.txt. Run a production build to bundle notices.",
+        ),
+      )
+      .finally(() => setNoticesLoading(false));
+  };
+
   const current = cases[cursor],
     p = current.p;
   const changeCase = (shift: number) => {
@@ -612,11 +947,31 @@ function App() {
   const q = quote(log, current.id, p, Math.max(index, 0), amount);
   const item = care[index];
   const delta = item ? score(item.change(p)) - q.prob : 0;
+  const statusInfo = matchCopy(q);
+  const displayBreed = formatBreed(p.Breed1);
+
   function sponsor() {
     const entry = record(log, current.id, p, index, { at: Date.now(), amount });
-    setLog([...log, entry]);
+    const nextLog = [...log, entry];
+    setLog(nextLog);
+    setLedgerFocus(nextLog.length - 1);
     go(3);
   }
+
+  function openFundedReceipt() {
+    setLedgerFocus(findTaskReceiptIndex(log, current.id, index));
+    go(3);
+  }
+
+  function backFromLedger(entry?: Entry) {
+    if (entry) {
+      const targetIdx = cases.findIndex((c) => c.id === entry.caseId);
+      if (targetIdx >= 0) position(targetIdx);
+      if (entry.index >= 0 && entry.index < care.length) task(entry.index);
+    }
+    go(0);
+  }
+
   return (
     <div className="app">
       <header>
@@ -631,7 +986,10 @@ function App() {
               <button
                 key={name}
                 aria-current={page === i ? "page" : undefined}
-                onClick={() => go(i)}
+                onClick={() => {
+                  if (i === 3) setLedgerFocus(log.length - 1);
+                  go(i);
+                }}
               >
                 <Icon />
                 {name}
@@ -639,9 +997,28 @@ function App() {
             );
           })}
         </nav>
-        <span className="sandbox">
-          <Leaf /> Sandbox
-        </span>
+        <div className="headerMeta">
+          <span
+            className={"swBadge " + swState}
+            title={
+              swState === "ready"
+                ? "Service worker active; app works offline."
+                : swState === "installing"
+                  ? "Preparing offline cache."
+                  : "Offline cache requires a secure production context."
+            }
+          >
+            {swState === "ready" ? <CircleCheck /> : <Wifi />}
+            {swState === "ready"
+              ? "Offline ready"
+              : swState === "installing"
+                ? "Caching"
+                : "Online only"}
+          </span>
+          <span className="sandbox">
+            <Leaf /> Sandbox
+          </span>
+        </div>
       </header>
       <main key={page}>
         {page === 0 && (
@@ -658,20 +1035,21 @@ function App() {
                 }
               >
                 <span className="tag">
-                  {current.picture ? "Local photo" : "Illustration"} /{" "}
-                  {current.id}
+                  {current.id} /{" "}
+                  {current.picture ? "Local photo" : "Illustration"}
                 </span>
               </div>
               <div className="caption">
                 <div>
-                  <h2 className={p.Breed1.length > 16 ? "longName" : ""}>
-                    {p.Breed1}
+                  <h2 className={displayBreed.length > 16 ? "longName" : ""}>
+                    {displayBreed}
                   </h2>
                   <small>
                     {p.Gender} {p.Type.toLowerCase()}, {p.Age} months
                   </small>
                   <small className="mobileCaption">
-                    {current.picture ? "Local photo" : current.id + " / Art"}
+                    {current.id} /{" "}
+                    {current.picture ? "Local photo" : "Illustration"}
                   </small>
                 </div>
                 <div className="arrows">
@@ -699,12 +1077,13 @@ function App() {
               </div>
             </div>
             <div className="offer">
-              <h1>Sponsor a care task</h1>
-              <p className="intro">
-                {q.eligible
-                  ? "This profile falls in the highest risk quarter. A local pet food sponsor can match your gift 1:1."
-                  : "Matching is reserved for the highest risk quarter. Your gift still funds the selected task."}
-              </p>
+              <div className="offerHead">
+                <h1>Sponsor a care task</h1>
+                <span className={"matchBadge " + statusInfo.tone}>
+                  {statusInfo.badge}
+                </span>
+              </div>
+              <p className="intro">{statusInfo.text}</p>
               <div className="tasks">
                 {care.map((c, i) => {
                   const Icon = taskIcons[i],
@@ -776,7 +1155,7 @@ function App() {
                       </small>
                     </>
                   ) : (
-                    <button className="primary" onClick={() => go(3)}>
+                    <button className="primary" onClick={openFundedReceipt}>
                       Funded / View ledger <ReceiptText />
                     </button>
                   )}
@@ -790,31 +1169,46 @@ function App() {
             </div>
           </section>
         )}
-        {page === 1 && <Editor profile={p} save={save} />}
+        {page === 1 && (
+          <Editor
+            profile={p}
+            currentPicture={current.picture}
+            save={save}
+          />
+        )}
         {page === 2 && <Photos current={current} save={save} />}
-        {page === 3 && <Ledger log={log} back={() => go(0)} />}
+        {page === 3 && (
+          <Ledger log={log} initialId={ledgerFocus} back={backFromLedger} />
+        )}
         {page === 4 && <Guard />}
-        {page === 5 && <Costs />}
+        {page === 5 && <Costs openNotices={openNotices} />}
       </main>
       <footer>
         <span>
           <Leaf /> Historical PetFinder.my data / 11,537 records
         </span>
-        <button className="link" onClick={() => go(1)}>
-          <Plus /> New profile
-        </button>
+        <div className="footerActions">
+          <button className="link" onClick={() => go(1)}>
+            <Plus /> New profile
+          </button>
+          <button className="link" onClick={openNotices}>
+            <FileText /> Licenses
+          </button>
+        </div>
         <span>
           <ArrowLeftRight /> Simulated funding only
         </span>
       </footer>
+      {noticesOpen && (
+        <NoticesModal
+          text={noticesText}
+          loading={noticesLoading}
+          error={noticesError}
+          close={() => setNoticesOpen(false)}
+        />
+      )}
     </div>
   );
 }
 
 createRoot(document.getElementById("root")!).render(<App />);
-if (
-  import.meta.env.PROD &&
-  "serviceWorker" in navigator &&
-  window.top === window
-)
-  navigator.serviceWorker.register("./sw.js").catch(() => {});

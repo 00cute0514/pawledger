@@ -1,39 +1,66 @@
-[
-  {
-    "path": "/pawledger/",
-    "online": false,
-    "view": "Sponsor a care task",
-    "risk": true,
-    "script": "./assets/index-aND5FZpO.js",
-    "profile": [
-      1280,
-      720,
-      0,
-      0,
-      0,
-      0,
-      534,
-      []
-    ]
-  },
-  {
-    "path": "/",
-    "online": false,
-    "view": "Sponsor a care task",
-    "risk": true,
-    "script": "./assets/index-aND5FZpO.js",
-    "profile": [
-      1280,
-      720,
-      0,
-      0,
-      0,
-      0,
-      534,
-      []
-    ]
-  },
-  {
-    "frame": "Sponsor a care task"
+{
+  "combinations": [
+    {
+      "path": "/",
+      "width": 1440,
+      "height": 900,
+      "offline": true,
+      "receiptOk": true,
+      "profileOk": true,
+      "noticesOk": true
+    },
+    {
+      "path": "/",
+      "width": 1280,
+      "height": 720,
+      "offline": true,
+      "receiptOk": true,
+      "profileOk": true,
+      "noticesOk": true
+    },
+    {
+      "path": "/",
+      "width": 390,
+      "height": 844,
+      "offline": true,
+      "receiptOk": true,
+      "profileOk": true,
+      "noticesOk": true
+    },
+    {
+      "path": "/pawledger/",
+      "width": 1440,
+      "height": 900,
+      "offline": true,
+      "receiptOk": true,
+      "profileOk": true,
+      "noticesOk": true
+    },
+    {
+      "path": "/pawledger/",
+      "width": 1280,
+      "height": 720,
+      "offline": true,
+      "receiptOk": true,
+      "profileOk": true,
+      "noticesOk": true
+    },
+    {
+      "path": "/pawledger/",
+      "width": 390,
+      "height": 844,
+      "offline": true,
+      "receiptOk": true,
+      "profileOk": true,
+      "noticesOk": true
+    }
+  ],
+  "errors": [],
+  "responses": 48,
+  "cleanup": {
+    "unregisteredSw": 2,
+    "deletedCaches": 2,
+    "remainingSw": 0,
+    "remainingPawCaches": 0
   }
-]
+}

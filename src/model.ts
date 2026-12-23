@@ -3,15 +3,23 @@ import data from "./ml/trained_model.json";
 export type Profile = (typeof data.profiles)[number];
 type Node = number | [number, number, Node, Node];
 const trees = data.trees as Node[];
-export const { categories, profiles, rows, threshold } = data;
+export const {
+  categories,
+  profiles,
+  rows,
+  threshold,
+  marginThreshold,
+  breedSpecies,
+} = data;
 export const fields = Object.keys(categories) as Array<keyof typeof categories>;
 export const limits = { Age: 255, Fee: 2000, PhotoAmt: 30 };
 export const numbers = Object.keys(limits) as Array<keyof typeof limits>;
 const vocabulary = fields.map(
   (key) => new Map(categories[key].map((v, i) => [v, i])),
 );
+const breedSpeciesMap = breedSpecies as Record<string, "Cat" | "Dog">;
 
-export function score(profile: Profile) {
+export function rawScore(profile: Profile): number {
   const x = data.numeric.map((key) => Number(profile[key as keyof Profile]));
   fields.forEach((key, i) => {
     const index = vocabulary[i].get(profile[key]);
@@ -24,7 +32,30 @@ export function score(profile: Profile) {
     while (typeof n !== "number") n = (x[n[0]] ?? 0) <= n[1] ? n[2] : n[3];
     margin += n;
   }
+  return margin;
+}
+
+export function isEligible(profile: Profile): boolean {
+  return rawScore(profile) <= marginThreshold;
+}
+
+export function score(profile: Profile): number {
+  const margin = rawScore(profile);
   return 1 / (1 + Math.exp(-(margin * data.slope + data.offset)));
+}
+
+export function formatBreed(breed: string): string {
+  return breed === "0" ? "Unspecified breed (0)" : breed;
+}
+
+export function expectedSpecies(breed: string): "Cat" | "Dog" | undefined {
+  return breedSpeciesMap[breed];
+}
+
+export function speciesMismatch(profile: Profile): string | null {
+  const expected = expectedSpecies(profile.Breed1);
+  if (!expected || expected === profile.Type) return null;
+  return `${formatBreed(profile.Breed1)} is normally listed under ${expected} in the historical PetFinder cohort. You can still test this profile, but sparse rows may skew the estimate.`;
 }
 
 export const care = [

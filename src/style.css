@@ -6,6 +6,9 @@
   --rule: #cdd6c8;
   --clay: #a94223;
   --muted: #52675c;
+  --border-strong: #6f8273;
+  --allow-fill: #86c7a0;
+  --block-fill: #992613;
   --title: "Fraunces Variable", Georgia, serif;
   font:
     16px/1.42 "DM Sans Variable",
@@ -77,7 +80,10 @@ header,
 footer,
 nav,
 .brand,
+.headerMeta,
+.footerActions,
 .sandbox,
+.swBadge,
 footer span,
 .arrows,
 .caption,
@@ -87,7 +93,11 @@ footer span,
 .pair,
 .change,
 .range,
-.metrics > div {
+.metrics > div,
+.trafficLegend,
+.trafficLegend span,
+.modalHead,
+.modalSub {
   display: flex;
   align-items: center;
 }
@@ -100,7 +110,9 @@ footer,
 .pair,
 .change,
 .range,
-.metrics > div {
+.metrics > div,
+.modalHead,
+.modalSub {
   justify-content: space-between;
 }
 header,
@@ -110,6 +122,7 @@ footer {
 header {
   height: 82px;
   border-bottom: 1px solid var(--rule);
+  gap: 12px;
 }
 .brand {
   font: 620 30px var(--title);
@@ -136,20 +149,39 @@ nav button[aria-current] {
 nav svg {
   display: none;
 }
+.headerMeta {
+  gap: 8px;
+}
+.footerActions {
+  gap: 18px;
+}
 .sandbox,
-.tag {
+.tag,
+.swBadge {
   background: var(--faint);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 680;
   border-radius: 30px;
   gap: 6px;
-  padding: 7px 14px;
+  padding: 6px 12px;
+  white-space: nowrap;
+}
+.swBadge {
+  border: 1px solid var(--rule);
+  background: var(--paper);
+  color: var(--muted);
+}
+.swBadge.ready {
+  background: #e1f0e6;
+  border-color: var(--fern);
+  color: var(--ink);
 }
 .sandbox svg,
+.swBadge svg,
 footer svg,
 .link svg {
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
 }
 footer {
   border-top: 1px solid var(--rule);
@@ -182,7 +214,7 @@ main {
 .portrait {
   position: relative;
   background-color: var(--faint);
-  background-image: url("/portrait.png");
+  background-image: url("/portrait.webp");
   background-position: left 38%;
   background-size: 200% auto;
   background-repeat: no-repeat;
@@ -204,6 +236,7 @@ main {
   left: 16px;
   background: var(--paper);
   font-size: 12px;
+  border: 1px solid var(--rule);
 }
 .caption {
   gap: 12px;
@@ -223,7 +256,7 @@ main {
 }
 .arrows button {
   border-radius: 50%;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--border-strong);
   height: 42px;
   width: 42px;
 }
@@ -246,6 +279,10 @@ main {
   text-decoration: underline;
   text-underline-offset: 3px;
 }
+a.inline {
+  font-weight: 650;
+  font-size: 14px;
+}
 h1,
 h2 {
   font-family: var(--title);
@@ -255,28 +292,69 @@ h2 {
   text-wrap: balance;
 }
 h1 {
-  font-size: clamp(36px, 3.9vw, 56px);
-  margin: 0 0 12px;
+  font-size: clamp(34px, 3.6vw, 52px);
+  margin: 0 0 10px;
 }
 h2 {
-  font-size: clamp(26px, 2.5vw, 38px);
-  margin-bottom: 14px;
+  font-size: clamp(24px, 2.4vw, 36px);
+  margin-bottom: 12px;
 }
 p {
   color: var(--muted);
-  margin: 14px 0;
+  margin: 12px 0;
   max-width: 65ch;
 }
 small {
   display: block;
   font-size: 14px;
-  line-height: 1.45;
+  line-height: 1.42;
   color: var(--muted);
   font-weight: 450;
 }
+.offerHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  margin-bottom: 6px;
+}
+.offerHead h1 {
+  margin: 0;
+}
+.matchBadge {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 700;
+  border: 1px solid transparent;
+  white-space: nowrap;
+}
+.matchBadge.full {
+  background: #dff0e5;
+  border-color: var(--fern);
+  color: var(--ink);
+}
+.matchBadge.partial {
+  background: #f9ebd0;
+  border-color: #9e6514;
+  color: #5b3706;
+}
+.matchBadge.exhausted {
+  background: #f6e0d8;
+  border-color: var(--clay);
+  color: #6b2410;
+}
+.matchBadge.direct {
+  background: #ebeee6;
+  border-color: var(--border-strong);
+  color: var(--ink);
+}
 .intro {
-  font-size: 17px;
-  margin: 0 0 22px;
+  font-size: 16px;
+  margin: 4px 0 18px;
 }
 .tasks {
   display: grid;
@@ -286,15 +364,15 @@ small {
   display: grid;
   grid-template-columns: auto 1fr auto 21px;
   gap: 14px;
-  border: 1px solid var(--rule);
+  border: 1px solid var(--border-strong);
   border-radius: 12px;
-  min-height: 56px;
+  min-height: 54px;
   text-align: left;
   padding: 10px 18px;
   font-size: 17px;
 }
 .tasks button[aria-pressed="true"],
-.history button[aria-pressed="true"] {
+.history .historyItem[aria-pressed="true"] {
   background: var(--faint);
   border-color: var(--fern);
 }
@@ -308,10 +386,10 @@ small {
   width: 17px;
   height: 17px;
   border-radius: 100%;
-  border: 1px solid #88998b;
+  border: 1.5px solid var(--border-strong);
 }
 .scenario {
-  margin: 18px 0 3px;
+  margin: 16px 0 3px;
   gap: 4px;
 }
 .scenario b,
@@ -319,7 +397,7 @@ small {
   white-space: nowrap;
 }
 .progress {
-  margin: 22px 0 8px;
+  margin: 18px 0 8px;
   font-size: 15px;
 }
 .bar,
@@ -340,25 +418,37 @@ small {
 .choices {
   display: flex;
   gap: 10px;
-  margin-top: 18px;
+  margin-top: 16px;
+}
+.guardChoices {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin: 16px 0 18px;
 }
 .gifts button,
 .choices button {
   flex: 1;
-  padding: 11px 4px;
-  border: 1px solid var(--rule);
+  padding: 11px 6px;
+  border: 1px solid var(--border-strong);
   border-radius: 9px;
+}
+.guardChoices button {
+  min-width: 0;
+  width: 100%;
+  padding: 11px 10px;
 }
 .gifts button[aria-pressed="true"],
 .choices button[aria-pressed="true"] {
   background: var(--ink);
+  border-color: var(--ink);
   color: white;
 }
 .primary {
   display: flex;
-  margin-top: 16px;
+  margin-top: 14px;
   width: 100%;
-  min-height: 55px;
+  min-height: 54px;
   color: white;
   background: var(--clay);
   border-radius: 12px;
@@ -384,12 +474,12 @@ small {
 }
 .sheet {
   background: #ecf0e4;
-  padding: clamp(22px, 2.8vw, 44px);
+  padding: clamp(20px, 2.6vw, 40px);
   border-radius: 16px;
 }
 .pair,
 .change {
-  padding: 13px 0;
+  padding: 11px 0;
   border-bottom: 1px solid #bdcbbd;
   gap: 12px;
 }
@@ -401,7 +491,7 @@ small {
   font-size: 13px;
 }
 .range {
-  margin: 18px 0;
+  margin: 16px 0;
   gap: 10px;
 }
 .range input {
@@ -410,7 +500,7 @@ small {
 .formGrid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 15px 12px;
+  gap: 14px 12px;
 }
 label {
   display: block;
@@ -423,7 +513,7 @@ input[type="number"] {
   padding: 9px;
   margin-top: 5px;
   background: white;
-  border: 1px solid #a4b4a2;
+  border: 1.5px solid var(--border-strong);
   border-radius: 7px;
   font-weight: 480;
   font-size: 16px;
@@ -433,11 +523,55 @@ input:invalid {
   border-color: var(--clay);
   background: #ffe6d7;
 }
+.warning {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 10px 12px;
+  margin: 12px 0 0;
+  border-radius: 10px;
+  background: #f9ebd0;
+  border: 1px solid #9e6514;
+  color: #5b3706;
+  font-size: 13px;
+  line-height: 1.4;
+}
+.warning svg {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  color: #9e6514;
+}
+.breedNote {
+  margin-top: 8px;
+  font-size: 13px;
+}
+.checkRow {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--faint);
+  border: 1px solid var(--rule);
+  cursor: pointer;
+}
+.checkRow input {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  flex: none;
+}
+.checkRow small {
+  font-size: 12px;
+  margin-top: 2px;
+}
 .upload {
   width: 100%;
   height: clamp(220px, 42vh, 415px);
   background: #f3efe1;
-  border: 1px dashed #9a8267;
+  border: 1.5px dashed #7f6b53;
   border-radius: 16px;
   flex-direction: column;
   position: relative;
@@ -454,6 +588,7 @@ input:invalid {
   background: var(--paper);
   padding: 9px 16px;
   border-radius: 10px;
+  border: 1px solid var(--rule);
 }
 .upload > svg {
   width: 52px;
@@ -461,12 +596,15 @@ input:invalid {
   color: var(--clay);
 }
 .metrics > div {
-  gap: 14px;
-  padding: 7px 0;
+  gap: 12px;
+  padding: 6px 0;
 }
 .metrics > div > div:first-child {
-  width: 40%;
+  width: 48%;
   font-weight: 650;
+}
+.metrics > div > div:first-child small {
+  font-size: 12px;
 }
 .metrics .bar {
   flex: 1;
@@ -476,32 +614,42 @@ input:invalid {
   width: 3ch;
   text-align: right;
 }
-.choices {
+.choices:not(.guardChoices) {
   flex-wrap: wrap;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
 }
-.choices button {
+.choices:not(.guardChoices) button {
   min-width: max-content;
   padding-inline: 12px;
 }
 .history,
 .audit {
-  padding: 4px;
+  padding: 4px 0;
 }
 .pager {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 10px;
   font-size: 14px;
-  margin-top: 6px;
+  margin-top: 8px;
+}
+.pager span {
+  white-space: nowrap;
+  text-align: center;
+  color: var(--muted);
+  font-weight: 600;
 }
 .pager button {
-  width: 38px;
+  flex: none;
+  width: 36px;
   height: 32px;
+  padding: 0;
   border-radius: 8px;
+  border: 1px solid var(--border-strong);
   background: var(--paper);
 }
-.history button {
+.history .historyItem {
   display: flex;
   width: 100%;
   justify-content: space-between;
@@ -510,93 +658,195 @@ input:invalid {
   gap: 12px;
   border: 1px solid transparent;
   border-bottom-color: var(--rule);
+  border-radius: 8px;
 }
 .ledger .link {
-  margin-top: 16px;
+  margin-top: 14px;
 }
 .ticket {
   background: #f2ebd8;
 }
 .ticket small:first-of-type {
   border-bottom: 1px dashed #a69d85;
-  padding-bottom: 12px;
-}
-.stack,
-.traffic .blocked {
-  background: var(--clay);
+  padding-bottom: 10px;
 }
 .stack {
   height: 12px;
   margin: 10px 0;
+  background: var(--clay);
 }
 .traffic {
   display: flex;
+  align-items: flex-end;
   gap: 3px;
-  margin: 18px 0;
+  height: 32px;
+  margin: 14px 0 8px;
 }
 .traffic span {
   flex: 1;
-  height: 28px;
   border-radius: 3px;
-  background: var(--fern);
+}
+.traffic .allowed {
+  height: 20px;
+  background: var(--allow-fill);
+  border: 1.5px solid var(--fern);
+}
+.traffic .blocked {
+  height: 32px;
+  background: repeating-linear-gradient(
+    -45deg,
+    var(--block-fill),
+    var(--block-fill) 4px,
+    #771b0c 4px,
+    #771b0c 7px
+  );
+  border: 1px solid #6b1709;
+}
+.trafficLegend {
+  gap: 16px;
+  font-size: 12px;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+.trafficLegend span {
+  gap: 6px;
+}
+.swatch {
+  display: inline-block;
+  width: 14px;
+  height: 10px;
+  border-radius: 2px;
+}
+.swatch.allowed {
+  background: var(--allow-fill);
+  border: 1.5px solid var(--fern);
+}
+.swatch.blocked {
+  background: var(--block-fill);
+  border: 1px solid #6b1709;
 }
 .audit .pair {
-  font-size: 14px;
-  padding: 9px 0;
+  font-size: 13px;
+  padding: 8px 0;
+}
+.mixNote {
+  font-size: 12px;
+  margin: 4px 0 6px;
 }
 [role="alert"] {
   color: var(--clay);
+  font-weight: 600;
+}
+.modalBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  background: rgba(24, 62, 52, 0.56);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+.modalCard {
+  width: min(760px, 100%);
+  max-height: 82dvh;
+  background: var(--paper);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  box-shadow: 0 20px 50px rgba(24, 62, 52, 0.25);
+}
+.modalHead h2 {
+  margin: 0;
+  font-size: 24px;
+}
+.modalHead button {
+  width: 36px;
+  height: 36px;
+  border-radius: 8px;
+  border: 1px solid var(--rule);
+}
+.modalSub {
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.noticesText {
+  margin: 0;
+  padding: 14px;
+  background: #f2ebd8;
+  border: 1px solid var(--rule);
+  border-radius: 10px;
+  overflow: auto;
+  font: 12px/1.5 ui-monospace, SFMono-Regular, Consolas, monospace;
+  white-space: pre-wrap;
+  word-break: break-word;
+  flex: 1;
 }
 @media (min-width: 901px) and (max-height: 810px) {
   header {
-    height: 65px;
+    height: 64px;
   }
   footer {
     height: 44px;
   }
   main {
-    padding-block: 12px;
+    padding-block: 10px;
   }
   .home,
   .spread {
     max-width: 1040px;
   }
   .intro {
-    margin-bottom: 13px;
-    font-size: 16px;
+    margin-bottom: 11px;
+    font-size: 15px;
   }
   h1 {
-    font-size: 44px;
-    margin-bottom: 9px;
+    font-size: 40px;
+    margin-bottom: 6px;
   }
   .tasks {
     gap: 7px;
   }
   .tasks button {
-    min-height: 48px;
-    padding-block: 8px;
+    min-height: 46px;
+    padding-block: 7px;
   }
   .progress,
   .scenario,
   .primary,
   .gifts {
-    margin-top: 12px;
+    margin-top: 10px;
   }
   .primary {
-    min-height: 48px;
+    min-height: 46px;
   }
   .sheet {
-    padding: 24px;
+    padding: 20px 24px;
   }
   .pair,
   .change {
-    padding: 9px 0;
+    padding: 7px 0;
   }
   .formGrid {
-    gap: 9px 12px;
+    gap: 8px 12px;
   }
   .metrics > div {
-    padding: 5px 0;
+    padding: 4px 0;
+  }
+  .guardChoices {
+    margin: 10px 0 12px;
+    gap: 8px;
+  }
+  .audit .pair {
+    padding: 6px 0;
+  }
+  .warning,
+  .checkRow {
+    padding: 7px 10px;
+    margin-top: 8px;
   }
 }
 @media (max-width: 1050px) and (min-width: 901px) {
@@ -613,7 +863,10 @@ input:invalid {
     padding: 0 3vw;
   }
   nav {
-    gap: 16px;
+    gap: 14px;
+  }
+  .swBadge {
+    display: none;
   }
 }
 @media (max-width: 900px) {
@@ -630,7 +883,7 @@ input:invalid {
   }
   header {
     height: 56px;
-    padding: 0 5vw;
+    padding: 0 4vw;
   }
   nav {
     position: fixed;
@@ -658,17 +911,24 @@ input:invalid {
     display: block;
   }
   .brand {
-    font-size: 24px;
+    font-size: 22px;
   }
   .brand img {
-    width: 26px;
+    width: 24px;
   }
-  .sandbox {
-    font-size: 12px;
-    padding: 5px 10px;
+  .sandbox,
+  .swBadge {
+    font-size: 11px;
+    padding: 4px 8px;
+    gap: 4px;
+  }
+  .sandbox svg,
+  .swBadge svg {
+    width: 13px;
+    height: 13px;
   }
   main {
-    padding: 14px 5vw;
+    padding: 12px 5vw;
   }
   .home,
   .spread {
@@ -678,7 +938,7 @@ input:invalid {
   .case {
     display: grid;
     grid-template-columns: 30% 1fr;
-    column-gap: 16px;
+    column-gap: 14px;
     align-items: center;
   }
   .portrait {
@@ -697,12 +957,12 @@ input:invalid {
     gap: 4px;
   }
   .caption h2 {
-    font-size: 21px;
+    font-size: 20px;
     line-height: 1.06;
   }
   .caption small {
     font-size: 13px;
-    margin-top: 4px;
+    margin-top: 3px;
   }
   .arrows {
     gap: 4px;
@@ -717,41 +977,45 @@ input:invalid {
     gap: 3px;
     font-size: 13px;
     border: 0;
-    padding: 6px 0 0;
+    padding: 5px 0 0;
   }
   .record b {
     margin: 0;
   }
   .link {
     gap: 4px;
-    min-height: 30px;
+    min-height: 28px;
   }
   .offer {
-    margin-top: 16px;
-    padding-top: 17px;
+    margin-top: 12px;
+    padding-top: 12px;
     border-top: 1px solid var(--rule);
   }
   h1 {
-    font-size: 32px;
-    margin-bottom: 8px;
+    font-size: 28px;
+    margin-bottom: 6px;
   }
   h2 {
-    font-size: 24px;
-    margin-bottom: 9px;
+    font-size: 22px;
+    margin-bottom: 7px;
+  }
+  .matchBadge {
+    font-size: 11px;
+    padding: 3px 9px;
   }
   .intro {
-    font-size: 14px;
-    line-height: 1.35;
-    margin-bottom: 13px;
+    font-size: 13px;
+    line-height: 1.32;
+    margin: 2px 0 10px;
   }
   .tasks {
-    gap: 7px;
+    gap: 6px;
   }
   .tasks button {
-    min-height: 45px;
+    min-height: 43px;
     gap: 10px;
     font-size: 15px;
-    padding: 8px 12px;
+    padding: 7px 12px;
   }
   .tasks svg:first-child {
     width: 19px;
@@ -761,48 +1025,52 @@ input:invalid {
   .progress {
     font-size: 14px;
     flex-wrap: wrap;
-    margin-top: 13px;
+    margin-top: 10px;
   }
   small {
-    font-size: 13px;
+    font-size: 12px;
   }
   .gifts {
-    margin-top: 12px;
+    margin-top: 10px;
     gap: 7px;
   }
   .gifts button {
-    padding: 10px 2px;
+    padding: 9px 2px;
   }
   .primary {
     font-size: 15px;
-    min-height: 48px;
-    margin-top: 12px;
+    min-height: 46px;
+    margin-top: 10px;
   }
   .disclaimer {
     font-size: 12px;
-    margin-top: 6px;
+    margin-top: 5px;
   }
   .sheet {
-    margin-top: 16px;
-    padding: 18px;
+    margin-top: 12px;
+    padding: 14px 16px;
   }
   .choices {
-    margin: 12px 0;
+    margin: 10px 0;
+    gap: 7px;
+  }
+  .guardChoices {
+    margin: 8px 0 10px;
     gap: 7px;
   }
   .choices button {
-    padding: 9px;
-    font-size: 14px;
+    padding: 8px 6px;
+    font-size: 13px;
   }
   .pair,
   .change {
-    padding: 8px 0;
+    padding: 6px 0;
     gap: 6px;
-    font-size: 14px;
+    font-size: 13px;
   }
   p {
-    margin: 10px 0;
-    font-size: 14px;
+    margin: 8px 0;
+    font-size: 13px;
   }
   .formGrid {
     gap: 8px;
@@ -812,32 +1080,65 @@ input:invalid {
   }
   select,
   input[type="number"] {
-    padding: 6px 4px;
+    padding: 5px 4px;
     margin-top: 2px;
   }
   .upload {
-    height: 165px;
+    height: 155px;
   }
   .metrics > div {
-    padding: 3px 0;
+    padding: 2px 0;
   }
   .metrics small {
-    font-size: 12px;
+    font-size: 11px;
   }
-  .history button {
+  .ledger p {
+    margin: 4px 0 6px;
+  }
+  .ledger .sheet {
+    margin-top: 8px;
+    padding: 12px 14px;
+  }
+  .ledger .pair {
+    padding: 5px 0;
+  }
+  .ledger .ticket small:first-of-type {
+    padding-bottom: 6px;
+  }
+  .ledger .history .historyItem {
     padding: 6px 9px;
+    font-size: 13px;
   }
-  .ledger .link {
+  .ledger .pager {
     margin-top: 5px;
   }
+  .ledger .pager button {
+    height: 28px;
+    width: 34px;
+  }
+  .ledger .link {
+    margin-top: 6px;
+    font-size: 13px;
+  }
   .audit {
-    max-height: 20vh;
+    max-height: none;
   }
   .traffic {
-    margin: 8px 0;
+    height: 22px;
+    margin: 8px 0 5px;
+  }
+  .traffic .allowed {
+    height: 14px;
+  }
+  .traffic .blocked {
+    height: 22px;
+  }
+  .trafficLegend {
+    margin-bottom: 4px;
+    font-size: 11px;
   }
   .range {
-    margin: 12px 0;
+    margin: 10px 0;
     font-size: 13px;
   }
 }
@@ -865,7 +1166,7 @@ input:invalid {
 @media (max-width: 900px) {
   .switcher {
     display: flex;
-    margin: 0 0 22px;
+    margin: 0 0 14px;
   }
   .editor:not(.compare) .sheet,
   .editor.compare form {
@@ -875,23 +1176,25 @@ input:invalid {
     display: flex;
   }
   .formGrid {
-    gap: 12px 8px;
+    gap: 10px 8px;
   }
   select,
   input[type="number"] {
-    min-height: 42px;
+    min-height: 40px;
   }
   .mobileCaption {
     display: block;
     font-size: 11px;
+    font-weight: 600;
+    color: var(--ink);
   }
   .photos .upload {
-    height: 135px;
+    height: 128px;
     flex-direction: row;
     padding: 8px;
   }
   .photos .upload img {
-    width: 58%;
+    width: 56%;
   }
   .photos .upload img + span {
     position: static;
@@ -900,44 +1203,38 @@ input:invalid {
   }
   .photos .sheet,
   .costs .sheet {
-    padding: 14px 16px;
-    margin-top: 12px;
+    padding: 12px 14px;
+    margin-top: 10px;
   }
   .photos .metrics > div {
     padding: 2px 0;
   }
   .photos .metrics > div > div:first-child {
-    width: 45%;
+    width: 52%;
   }
   .photos p,
   .costs p {
-    margin: 7px 0;
+    margin: 6px 0;
   }
   .photos .sheet h2 {
     margin-bottom: 5px;
-    font-size: 21px;
+    font-size: 20px;
   }
   .photos .sheet .primary {
-    margin-top: 9px;
+    margin-top: 8px;
   }
   .costs .pair {
-    padding: 6px 0;
+    padding: 5px 0;
   }
   .costs .choices button {
-    padding: 9px 6px;
+    padding: 8px 6px;
   }
   .costs .stack {
     margin: 5px 0;
   }
-  .audit {
-    max-height: none;
-  }
   .audit .pair {
-    padding: 5px 0;
-    font-size: 13px;
-  }
-  .traffic span {
-    height: 20px;
+    padding: 4px 0;
+    font-size: 12px;
   }
 }
 .caption h2.longName {

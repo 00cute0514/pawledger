@@ -26,6 +26,12 @@ CAT = ["Type", "Breed1", "Gender", "Color1", "Color2", "MaturitySize",
        "FurLength", "Vaccinated", "Sterilized", "Health"]
 
 
+def write_json(path, value, indent=None):
+    text = json.dumps(value, indent=indent, allow_nan=False,
+                      separators=None if indent is not None else (",", ":"))
+    path.write_text(text + "\n", encoding="utf-8", newline="\n")
+
+
 def load_public():
     candidates = [Path(os.getenv("PET_CSV", "petfinder_gcp_public.csv"))]
     candidates += [base / "data/petfinder_gcp_public.csv" for base in
@@ -161,13 +167,15 @@ def optional_sources():
     return result
 
 
-def budget(rate, gift, share, cap=500):
+def budget(rate, gift, share, cap=500, mix=""):
     donors = round(1000*rate)
     gifts = donors*gift
     match = min(cap, gifts*share)
+    effective_share = round(match / gifts, 6) if gifts else 0.0
     fees = .03*gifts + donors
-    return dict(donors=donors, gift=gift, matchedShare=share, gifts=gifts, match=match,
-                gross=gifts+match, fees=fees, cloud=90, net=gifts+match-fees-90)
+    return dict(donors=donors, gift=gift, matchedShare=share, effectiveShare=effective_share,
+                mix=mix, gifts=gifts, match=match, gross=gifts+match, fees=fees, cloud=90,
+                net=gifts+match-fees-90)
 
 
 def compact(node):
@@ -178,21 +186,69 @@ def compact(node):
             compact(node["right_child"])]
 
 
+def eval_trees(trees, x):
+    margins = np.zeros(len(x), dtype=np.float64)
+    for row_idx in range(len(x)):
+        row = x[row_idx]
+        total = 0.0
+        for node in trees:
+            while isinstance(node, list):
+                node = node[2] if row[node[0]] <= node[1] else node[3]
+            total += node
+        margins[row_idx] = total
+    return margins
+
+
+def breed_species_map(df):
+    ct = pd.crosstab(df["Breed1"], df["Type"])
+    mapping = {}
+    for breed, counts in ct.iterrows():
+        if breed in ("0", "Mixed Breed"):
+            continue
+        cat_n = int(counts.get("Cat", 0))
+        dog_n = int(counts.get("Dog", 0))
+        mapping[str(breed)] = "Cat" if cat_n > dog_n else "Dog"
+    return mapping
+
+
 def export(df, y, path):
     enc = OneHotEncoder(handle_unknown="ignore", sparse_output=False).fit(df[CAT])
     x = matrix(df, enc)
     model = fit(x, y)
     tree, slope, offset = model
-    p = predict(model, x)[1]
-    threshold = float(np.quantile(1-p, .75))
-    eligible = (1-p >= threshold)
+    assert slope > 0, "Expected positive Platt slope for monotone margin cutoff"
+    trees = [compact(t["tree_structure"]) for t in tree.dump_model()["tree_info"]]
+    raw = eval_trees(trees, x)
+    lgb_raw = tree.predict(x, raw_score=True, num_threads=2)
+    assert np.array_equal(raw, lgb_raw), "Exported trees must match LightGBM raw margins bit-for-bit"
+    p = expit(raw * slope + offset)
+    margin_threshold = float(np.quantile(raw, .25))
+    threshold = float(np.quantile(1 - p, .75))
+    eligible = raw <= margin_threshold
+    assert np.array_equal(eligible, 1 - p >= threshold)
     print("Matching cut, eligible, share", threshold, eligible.sum(), eligible.mean())
     examples = [1168, 0, 4180, 7707]
     print("Reference rows (zero based)", list(zip(examples, p[examples].tolist())))
     payload = dict(numeric=NUM, categories=dict(zip(CAT, [v.tolist() for v in enc.categories_])),
-                   trees=[compact(t["tree_structure"]) for t in tree.dump_model()["tree_info"]],
-                   slope=slope, offset=offset, threshold=threshold, rows=examples,
-                   profiles=df.iloc[examples].to_dict("records"))
+                   breedSpecies=breed_species_map(df),
+                   trees=trees, slope=slope, offset=offset,
+                   threshold=threshold, marginThreshold=margin_threshold,
+                   rows=examples, profiles=df.iloc[examples].to_dict("records"))
+    order = np.argsort(raw, kind="mergesort")
+    tie_pos = int(np.searchsorted(raw[order], margin_threshold, side="right")) - 1
+    boundary_rows = [int(order[tie_pos - 1]), int(order[tie_pos]), int(order[tie_pos + 1])]
+    eligible_bits = "".join("1" if flag else "0" for flag in eligible)
+    eligible_digest = hashlib.sha256(eligible_bits.encode("ascii")).hexdigest()
+    boundary = dict(
+        rows=boundary_rows,
+        inputs=df.iloc[boundary_rows].to_dict("records"),
+        margins=raw[boundary_rows].tolist(),
+        expected=p[boundary_rows].tolist(),
+        eligible=eligible[boundary_rows].tolist(),
+        cohortTotal=len(df),
+        eligibleCount=int(eligible.sum()),
+        eligibleBitsSha256=eligible_digest,
+    )
     rng = np.random.default_rng(SEED)
     probe = pd.concat([df.iloc[examples], df.iloc[rng.choice(len(df), 256, replace=False)]],
                       ignore_index=True)
@@ -200,9 +256,10 @@ def export(df, y, path):
                               [("Vaccinated","Yes"),("Sterilized","Yes"),("PhotoAmt",5),("Fee",0)]])
     reference = predict(model, matrix(cases, enc))[1]
     for name, value in [("trained_model", payload),
-                        ("parity", dict(inputs=probe.to_dict("records"), expected=reference.tolist()))]:
-        (path / (name+".json")).write_text(json.dumps(value, allow_nan=False, separators=(",",":")),
-                                           encoding="utf8")
+                        ("parity", dict(inputs=probe.to_dict("records"),
+                                        expected=reference.tolist(),
+                                        boundary=boundary))]:
+        write_json(path / (name + ".json"), value)
     return model, enc
 
 
@@ -217,9 +274,13 @@ def run(out):
         grouped = evaluate(df, y, groups)[0]
         report = dict(metrics=metrics, folds=folds, grouped=grouped, permutation=importance,
                       groups=slices(df, y, p), optional=optional_sources(),
-                      economics=[budget(.01,15,.15),budget(.04,30,.25),budget(.08,45,.4)])
+                      economics=[
+                          budget(.01, 15, .15, mix="10 x RM 15"),
+                          budget(.04, 30, .25, mix="14 x RM 15 + 20 x RM 30 + 6 x RM 65"),
+                          budget(.08, 45, .40, mix="18 x RM 15 + 20 x RM 30 + 42 x RM 65"),
+                      ])
         export(df, y, out)
-        (out/"report.json").write_text(json.dumps(report, indent=2, allow_nan=False), encoding="utf8")
+        write_json(out / "report.json", report, indent=2)
     print("CPU pipeline elapsed seconds", round(time.perf_counter()-t0, 3))
     return report
 

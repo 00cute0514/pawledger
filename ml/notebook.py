@@ -4,7 +4,7 @@ from contextlib import redirect_stdout
 from io import StringIO
 import json
 
-source = Path("ml/pipeline.py").read_text(encoding="utf8").split('if __name__ == "__main__":')[0]
+source = Path("ml/pipeline.py").read_text(encoding="utf-8").split('if __name__ == "__main__":')[0]
 _, modeling, outputs = source.split("# %%")
 cells = []
 
@@ -33,9 +33,9 @@ code(modeling)
 md("""## Separate auxiliary tasks and export
 Attach extracted competition datasets in directories named petfinder-adoption-prediction and petfinder-pawpularity-score, or set ADOPTION_CSV and PAW_CSV. These independent numeric-feature checks predict speed class below 4 and Pawpularity from photo metadata respectively. Breed codes there are numeric proxies. The latter does not train on pixels. Never mix those labels with the public cohort.
 
-Export the tree splits, training vocabulary, sigmoid and in-sample 75th risk percentile. The inclusive threshold can admit ties. The reference profiles are illustrative historical inputs, not live cases. The parity file checks the native Python scores against browser math.""")
+Export the tree splits, training vocabulary, sigmoid, risk cutoff and the exact IEEE-754 raw tree margin threshold (`marginThreshold`, 25th percentile of raw margins, equivalent to the 75th non-adoption risk percentile because the Platt slope is positive). Checking `raw_margin <= marginThreshold` avoids cross-runtime `exp()` rounding drift on boundary ties. The reference profiles are illustrative historical inputs, not live cases. The parity file checks native Python scores and boundary eligibility against browser math.""")
 code(outputs)
-code("""output = Path("src/ml") if Path("src/ml").is_dir() else Path("pawledger")
+code("""output = Path(os.environ["PAW_OUT"]) if os.getenv("PAW_OUT") else (Path("src/ml") if Path("src/ml").is_dir() else Path("pawledger"))
 report = run(output)
 print(report["optional"])""")
 md("""## Out-of-fold predictions
@@ -62,13 +62,13 @@ md("""### Read the differences with care
 The first exported case is row 1168 (zero-based). Compare one edit at a time, keeping every other field fixed. A negative association can reflect care given to long-stay animals. Never withhold clinical care based on these estimates. Counts may change after a listing goes live. This is retrospective association, not baseline prognosis.
 
 There are no days in the label. Under an explicit planning assumption that adopted and other cases differ by 30 occupied days, a probability difference d corresponds to 30d *hypothetical* days freed. No causal effect or duration is identified.""")
-code("""cases = json.loads((output / "parity.json").read_text())
+code("""cases = json.loads((output / "parity.json").read_text(encoding="utf-8"))
 prob = np.array(cases["expected"]).reshape(5, -1)[:,0]
 delta = prob-prob[0]
 print(pd.DataFrame(dict(probability=prob, points=100*delta, scenarioDays=30*delta),
                    index=["Observed fields","Vaccinated","Sterilized","Five photos","Fee waived"]).round(4))""")
 md("""## Monthly sensitivity for 1,000 active visitors
-One gift per converter, at 1%, 4% or 8%. Sponsors match 15%, 25% or 40% of gift volume after eligibility and remaining goals, capped at RM 500. Charge the project 3% plus RM 1 per individual payment and RM 90 fixed cloud allowance (RM 45 API, 30 database, 15 monitoring). Assume fee-free sponsor settlement. Static educational hosting and browser inference add USD 0 within free limits. All scenarios are assumptions, excluding labour, tax, disputes and compliance. The sandbox collects zero.""")
+One gift per converter, at 1%, 4% or 8%, drawn from the RM 15, RM 30 and RM 65 gift buttons to reach mean gifts of RM 15, RM 30 and RM 45. Sponsors target 15%, 25% or 40% pre-cap matched volume, capped at RM 500 (so Optimistic has an effective matched share of 500/3,600 = 13.89%). Charge the project 3% plus RM 1 per individual payment and RM 90 fixed cloud allowance (RM 45 serverless API, RM 30 managed Postgres, RM 15 logging/monitoring). Assume fee-free sponsor settlement. Static educational hosting and browser inference add USD 0 within free limits. All scenarios are assumptions, excluding labour, tax, disputes and compliance. The sandbox collects zero.""")
 code("""print(pd.DataFrame(report["economics"], index=["Conservative","Base","Optimistic"]).to_string())""")
 md("""## Before a live pilot
 Audit access across species, age and breed, allow clinical overrides and require verified partners. Measure incremental net funds using randomized exposure to matching within risk bands. Track refunds, suspicious blocks and displaced gifts. Stop when a subgroup loses access or net proceeds fall. A live service needs authenticated transactions, idempotent settlement, reconciled invoices and an independent dispute process.""")
@@ -87,5 +87,7 @@ for cell in cells:
             print(stdout.getvalue())
 doc = dict(nbformat=4, nbformat_minor=5, cells=cells,
            metadata=dict(kernelspec=dict(name="python3", display_name="Python 3", language="python")))
-Path("notebook/petfinder_ai_fur_good.ipynb").write_text(json.dumps(doc, indent=1), encoding="utf8")
+Path("notebook/petfinder_ai_fur_good.ipynb").write_text(
+    json.dumps(doc, indent=1) + "\n", encoding="utf-8", newline="\n"
+)
 print(count, "code cells executed")

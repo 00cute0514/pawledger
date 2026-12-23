@@ -9,7 +9,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 617,
+      "content": 620,
       "clipped": []
     },
     {
@@ -21,7 +21,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 507,
+      "content": 517,
       "clipped": []
     },
     {
@@ -33,7 +33,31 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 507,
+      "content": 517,
+      "clipped": []
+    },
+    {
+      "path": "/",
+      "width": 1440,
+      "height": 900,
+      "name": "ledger-paged",
+      "dx": 0,
+      "dy": 0,
+      "mx": 0,
+      "my": 0,
+      "content": 517,
+      "clipped": []
+    },
+    {
+      "path": "/",
+      "width": 1440,
+      "height": 900,
+      "name": "ledger-focus",
+      "dx": 0,
+      "dy": 0,
+      "mx": 0,
+      "my": 0,
+      "content": 517,
       "clipped": []
     },
     {
@@ -45,7 +69,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 582,
+      "content": 567,
       "clipped": []
     },
     {
@@ -57,7 +81,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 617,
+      "content": 620,
       "clipped": []
     },
     {
@@ -69,7 +93,19 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 449,
+      "content": 485,
+      "clipped": []
+    },
+    {
+      "path": "/",
+      "width": 1440,
+      "height": 900,
+      "name": "guard-spam",
+      "dx": 0,
+      "dy": 0,
+      "mx": 0,
+      "my": 0,
+      "content": 485,
       "clipped": []
     },
     {
@@ -81,7 +117,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 509,
+      "content": 498,
       "clipped": []
     },
     {
@@ -93,7 +129,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 509,
+      "content": 498,
       "clipped": []
     },
     {
@@ -105,7 +141,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 509,
+      "content": 498,
       "clipped": []
     },
     {
@@ -117,7 +153,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 490,
+      "content": 482,
       "clipped": []
     },
     {
@@ -129,7 +165,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 618,
+      "content": 590,
       "clipped": []
     },
     {
@@ -141,7 +177,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 617,
+      "content": 620,
       "clipped": []
     },
     {
@@ -153,7 +189,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 617,
+      "content": 620,
       "clipped": []
     },
     {
@@ -165,7 +201,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 528,
+      "content": 499,
       "clipped": []
     },
     {
@@ -177,7 +213,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 430,
+      "content": 429,
       "clipped": []
     },
     {
@@ -189,7 +225,31 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 430,
+      "content": 429,
+      "clipped": []
+    },
+    {
+      "path": "/",
+      "width": 1280,
+      "height": 720,
+      "name": "ledger-paged",
+      "dx": 0,
+      "dy": 0,
+      "mx": 0,
+      "my": 0,
+      "content": 429,
+      "clipped": []
+    },
+    {
+      "path": "/",
+      "width": 1280,
+      "height": 720,
+      "name": "ledger-focus",
+      "dx": 0,
+      "dy": 0,
+      "mx": 0,
+      "my": 0,
+      "content": 429,
       "clipped": []
     },
     {
@@ -201,7 +261,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 534,
+      "content": 518,
       "clipped": []
     },
     {
@@ -213,7 +273,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 528,
+      "content": 499,
       "clipped": []
     },
     {
@@ -232,12 +292,24 @@
       "path": "/",
       "width": 1280,
       "height": 720,
+      "name": "guard-spam",
+      "dx": 0,
+      "dy": 0,
+      "mx": 0,
+      "my": 0,
+      "content": 414,
+      "clipped": []
+    },
+    {
+      "path": "/",
+      "width": 1280,
+      "height": 720,
       "name": "costs",
       "dx": 0,
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 432,
+      "content": 450,
       "clipped": []
     },
     {
@@ -249,7 +321,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 432,
+      "content": 450,
       "clipped": []
     },
     {
@@ -261,7 +333,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 432,
+      "content": 450,
       "clipped": []
     },
     {
@@ -273,7 +345,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 402,
+      "content": 393,
       "clipped": []
     },
     {
@@ -285,7 +357,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 546,
+      "content": 515,
       "clipped": []
     },
     {
@@ -297,7 +369,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 528,
+      "content": 499,
       "clipped": []
     },
     {
@@ -309,7 +381,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 528,
+      "content": 499,
       "clipped": []
     },
     {
@@ -321,7 +393,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 663,
+      "content": 641,
       "clipped": []
     },
     {
@@ -333,7 +405,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 592,
+      "content": 498,
       "clipped": []
     },
     {
@@ -345,7 +417,31 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 646,
+      "content": 547,
+      "clipped": []
+    },
+    {
+      "path": "/",
+      "width": 390,
+      "height": 844,
+      "name": "ledger-paged",
+      "dx": 0,
+      "dy": 0,
+      "mx": 0,
+      "my": 0,
+      "content": 580,
+      "clipped": []
+    },
+    {
+      "path": "/",
+      "width": 390,
+      "height": 844,
+      "name": "ledger-focus",
+      "dx": 0,
+      "dy": 0,
+      "mx": 0,
+      "my": 0,
+      "content": 580,
       "clipped": []
     },
     {
@@ -357,7 +453,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 570,
+      "content": 509,
       "clipped": []
     },
     {
@@ -369,7 +465,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 572,
+      "content": 524,
       "clipped": []
     },
     {
@@ -381,7 +477,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 663,
+      "content": 623,
       "clipped": []
     },
     {
@@ -393,7 +489,19 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 685,
+      "content": 666,
+      "clipped": []
+    },
+    {
+      "path": "/",
+      "width": 390,
+      "height": 844,
+      "name": "guard-spam",
+      "dx": 0,
+      "dy": 0,
+      "mx": 0,
+      "my": 0,
+      "content": 683,
       "clipped": []
     },
     {
@@ -405,7 +513,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 679,
+      "content": 680,
       "clipped": []
     },
     {
@@ -417,7 +525,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 679,
+      "content": 680,
       "clipped": []
     },
     {
@@ -429,7 +537,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 679,
+      "content": 680,
       "clipped": []
     },
     {
@@ -441,7 +549,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 426,
+      "content": 425,
       "clipped": []
     },
     {
@@ -453,7 +561,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 658,
+      "content": 657,
       "clipped": []
     },
     {
@@ -465,7 +573,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 663,
+      "content": 623,
       "clipped": []
     },
     {
@@ -477,7 +585,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 647,
+      "content": 610,
       "clipped": []
     },
     {
@@ -489,7 +597,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 617,
+      "content": 620,
       "clipped": []
     },
     {
@@ -501,7 +609,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 507,
+      "content": 517,
       "clipped": []
     },
     {
@@ -513,7 +621,31 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 507,
+      "content": 517,
+      "clipped": []
+    },
+    {
+      "path": "/pawledger/",
+      "width": 1440,
+      "height": 900,
+      "name": "ledger-paged",
+      "dx": 0,
+      "dy": 0,
+      "mx": 0,
+      "my": 0,
+      "content": 517,
+      "clipped": []
+    },
+    {
+      "path": "/pawledger/",
+      "width": 1440,
+      "height": 900,
+      "name": "ledger-focus",
+      "dx": 0,
+      "dy": 0,
+      "mx": 0,
+      "my": 0,
+      "content": 517,
       "clipped": []
     },
     {
@@ -525,7 +657,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 582,
+      "content": 567,
       "clipped": []
     },
     {
@@ -537,7 +669,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 617,
+      "content": 620,
       "clipped": []
     },
     {
@@ -549,7 +681,19 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 449,
+      "content": 485,
+      "clipped": []
+    },
+    {
+      "path": "/pawledger/",
+      "width": 1440,
+      "height": 900,
+      "name": "guard-spam",
+      "dx": 0,
+      "dy": 0,
+      "mx": 0,
+      "my": 0,
+      "content": 485,
       "clipped": []
     },
     {
@@ -561,7 +705,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 509,
+      "content": 498,
       "clipped": []
     },
     {
@@ -573,7 +717,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 509,
+      "content": 498,
       "clipped": []
     },
     {
@@ -585,7 +729,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 509,
+      "content": 498,
       "clipped": []
     },
     {
@@ -597,7 +741,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 490,
+      "content": 482,
       "clipped": []
     },
     {
@@ -609,7 +753,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 618,
+      "content": 590,
       "clipped": []
     },
     {
@@ -621,7 +765,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 617,
+      "content": 620,
       "clipped": []
     },
     {
@@ -633,7 +777,19 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 617,
+      "content": 620,
+      "clipped": []
+    },
+    {
+      "path": "/pawledger/",
+      "width": 1440,
+      "height": 900,
+      "name": "ledger-9-items",
+      "dx": 0,
+      "dy": 0,
+      "mx": 0,
+      "my": 0,
+      "content": 517,
       "clipped": []
     },
     {
@@ -645,7 +801,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 528,
+      "content": 499,
       "clipped": []
     },
     {
@@ -657,7 +813,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 430,
+      "content": 429,
       "clipped": []
     },
     {
@@ -669,7 +825,31 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 430,
+      "content": 429,
+      "clipped": []
+    },
+    {
+      "path": "/pawledger/",
+      "width": 1280,
+      "height": 720,
+      "name": "ledger-paged",
+      "dx": 0,
+      "dy": 0,
+      "mx": 0,
+      "my": 0,
+      "content": 429,
+      "clipped": []
+    },
+    {
+      "path": "/pawledger/",
+      "width": 1280,
+      "height": 720,
+      "name": "ledger-focus",
+      "dx": 0,
+      "dy": 0,
+      "mx": 0,
+      "my": 0,
+      "content": 429,
       "clipped": []
     },
     {
@@ -681,7 +861,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 534,
+      "content": 518,
       "clipped": []
     },
     {
@@ -693,7 +873,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 528,
+      "content": 499,
       "clipped": []
     },
     {
@@ -712,12 +892,24 @@
       "path": "/pawledger/",
       "width": 1280,
       "height": 720,
+      "name": "guard-spam",
+      "dx": 0,
+      "dy": 0,
+      "mx": 0,
+      "my": 0,
+      "content": 414,
+      "clipped": []
+    },
+    {
+      "path": "/pawledger/",
+      "width": 1280,
+      "height": 720,
       "name": "costs",
       "dx": 0,
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 432,
+      "content": 450,
       "clipped": []
     },
     {
@@ -729,7 +921,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 432,
+      "content": 450,
       "clipped": []
     },
     {
@@ -741,7 +933,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 432,
+      "content": 450,
       "clipped": []
     },
     {
@@ -753,7 +945,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 402,
+      "content": 393,
       "clipped": []
     },
     {
@@ -765,7 +957,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 546,
+      "content": 515,
       "clipped": []
     },
     {
@@ -777,7 +969,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 528,
+      "content": 499,
       "clipped": []
     },
     {
@@ -789,7 +981,19 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 528,
+      "content": 499,
+      "clipped": []
+    },
+    {
+      "path": "/pawledger/",
+      "width": 1280,
+      "height": 720,
+      "name": "ledger-9-items",
+      "dx": 0,
+      "dy": 0,
+      "mx": 0,
+      "my": 0,
+      "content": 429,
       "clipped": []
     },
     {
@@ -801,7 +1005,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 663,
+      "content": 641,
       "clipped": []
     },
     {
@@ -813,7 +1017,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 592,
+      "content": 498,
       "clipped": []
     },
     {
@@ -825,7 +1029,31 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 646,
+      "content": 547,
+      "clipped": []
+    },
+    {
+      "path": "/pawledger/",
+      "width": 390,
+      "height": 844,
+      "name": "ledger-paged",
+      "dx": 0,
+      "dy": 0,
+      "mx": 0,
+      "my": 0,
+      "content": 580,
+      "clipped": []
+    },
+    {
+      "path": "/pawledger/",
+      "width": 390,
+      "height": 844,
+      "name": "ledger-focus",
+      "dx": 0,
+      "dy": 0,
+      "mx": 0,
+      "my": 0,
+      "content": 580,
       "clipped": []
     },
     {
@@ -837,7 +1065,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 570,
+      "content": 509,
       "clipped": []
     },
     {
@@ -849,7 +1077,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 572,
+      "content": 524,
       "clipped": []
     },
     {
@@ -861,7 +1089,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 663,
+      "content": 623,
       "clipped": []
     },
     {
@@ -873,7 +1101,19 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 685,
+      "content": 666,
+      "clipped": []
+    },
+    {
+      "path": "/pawledger/",
+      "width": 390,
+      "height": 844,
+      "name": "guard-spam",
+      "dx": 0,
+      "dy": 0,
+      "mx": 0,
+      "my": 0,
+      "content": 683,
       "clipped": []
     },
     {
@@ -885,7 +1125,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 679,
+      "content": 680,
       "clipped": []
     },
     {
@@ -897,7 +1137,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 679,
+      "content": 680,
       "clipped": []
     },
     {
@@ -909,7 +1149,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 679,
+      "content": 680,
       "clipped": []
     },
     {
@@ -921,7 +1161,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 426,
+      "content": 425,
       "clipped": []
     },
     {
@@ -933,7 +1173,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 658,
+      "content": 657,
       "clipped": []
     },
     {
@@ -945,7 +1185,7 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 663,
+      "content": 623,
       "clipped": []
     },
     {
@@ -957,10 +1197,30 @@
       "dy": 0,
       "mx": 0,
       "my": 0,
-      "content": 647,
+      "content": 610,
+      "clipped": []
+    },
+    {
+      "path": "/pawledger/",
+      "width": 390,
+      "height": 844,
+      "name": "ledger-9-items",
+      "dx": 0,
+      "dy": 0,
+      "mx": 0,
+      "my": 0,
+      "content": 580,
       "clipped": []
     }
   ],
   "errors": [],
-  "responses": 48
+  "responses": 97,
+  "features": [
+    "row4982-eligible-1440",
+    "pool-exhausted-and-9-receipts-1440",
+    "row4982-eligible-1280",
+    "pool-exhausted-and-9-receipts-1280",
+    "row4982-eligible-390",
+    "pool-exhausted-and-9-receipts-390"
+  ]
 }
