@@ -107,6 +107,13 @@ function Pair({ name, v }: { name: string; v: React.ReactNode }) {
 }
 
 function matchCopy(q: ReturnType<typeof quote>) {
+  if (q.matchState === "funded") {
+    return {
+      badge: "Task funded",
+      tone: "direct",
+      text: `This task is fully funded; ${rm(q.balance)} remains in the sponsor pool for open tasks.`,
+    };
+  }
   if (q.matchState === "direct") {
     return {
       badge: "Direct funding",
@@ -121,6 +128,13 @@ function matchCopy(q: ReturnType<typeof quote>) {
       text: "This profile qualifies, but the RM 500 sponsor pool is exhausted. Your gift now funds the task directly.",
     };
   }
+  if (q.matchState === "direct_completion") {
+    return {
+      badge: "Direct completion",
+      tone: "direct",
+      text: `Direct completion: your ${rm(q.paid)} gift covers the remaining ${rm(q.due)} alone (RM 0 match), preserving the sponsor pool.`,
+    };
+  }
   if (q.matchState === "partial") {
     if (q.matchLimit === "pool") {
       return {
@@ -129,24 +143,10 @@ function matchCopy(q: ReturnType<typeof quote>) {
         text: `Partial match: only ${rm(q.balance)} remains in the sponsor pool, so your ${rm(q.paid)} gift receives a ${rm(q.match)} match.`,
       };
     }
-    if (q.match > 0) {
-      return {
-        badge: "Partial match",
-        tone: "partial",
-        text: `Partial match: capped at ${rm(q.match)} by the task's remaining balance (${rm(q.due)} left).`,
-      };
-    }
     return {
       badge: "Partial match",
       tone: "partial",
-      text: `Direct completion: your ${rm(q.paid)} gift closes the remaining ${rm(q.due)} balance alone, saving the sponsor pool.`,
-    };
-  }
-  if (q.due === 0) {
-    return {
-      badge: "1:1 Match available",
-      tone: "full",
-      text: `Highest-risk quarter. This task is fully funded; ${rm(q.balance)} remains in the sponsor pool.`,
+      text: `Partial match: capped at ${rm(q.match)} by the task's remaining balance (${rm(q.due)} left).`,
     };
   }
   return {
@@ -796,9 +796,10 @@ function Costs({ openNotices }: { openNotices: () => void }) {
         <Pair name="Processing" v={rm(r.fees)} />
         <Pair name="Cloud allowance" v={rm(r.cloud)} />
         <p>
-          3% + RM 1 per gift; free sponsor settlement. RM 90 cloud allowance
-          (~USD 20): serverless API (RM 45), managed Postgres (RM 30), logging
-          and alerts (RM 15).
+          3% + RM 1 per gift; free sponsor settlement. RM 90 (~USD 20 at
+          RM 4.40/USD) for 1,000 MAU (~15k API req/mo, &lt;1 GB DB): serverless
+          API tier USD 10 (RM 45), managed Postgres starter USD 7 (RM 30),
+          1 GB logs/uptime alerts USD 3.50 (RM 15).
         </p>
         <small>Excludes labour, taxes, disputes and compliance.</small>
       </article>

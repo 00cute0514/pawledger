@@ -156,9 +156,9 @@ for (const path of ["/", "/pawledger/"])
     await assert("RM 15 remaining");
     await check("receipt", w === 390);
 
-    // 3. Return to Sponsor -> Partial match notice -> complete task
+    // 3. Return to Sponsor -> Direct completion notice (match = 0) -> complete task
     await tap("Back to Record 01169 / Photo session");
-    await assert("Partial match");
+    await assert("Direct completion");
     await tap("Simulate RM 15 gift");
     await assert("Fully funded");
     await assert("RM 0 (funded)");
@@ -166,6 +166,7 @@ for (const path of ["/", "/pawledger/"])
 
     // 4. Create 3+ receipts and trailing blocked entry (P1-04 & P2-08)
     await tap("Sponsor");
+    await assert("Task funded");
     await page.click('button:has-text("Vaccination")');
     await tap("Simulate RM 15 gift + RM 15 match");
     await assert("Receipt #3");

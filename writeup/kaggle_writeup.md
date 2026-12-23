@@ -8,7 +8,7 @@ This dog comes from a historical PetFinder.my record. The portrait is a species 
 
 ## What the money buys
 
-A visitor chooses photography, vaccination or sterilization. Planning costs are RM 45, RM 65 and RM 150 respectively. Visitors can offer RM 15, 30 or 65. A sponsor gets a capped RM 500 pool and an itemized ledger of each task it supported. Direct gifts remain available when a profile falls outside the matching group, when a task cap leaves no match room, or when the sponsor pool runs out. The interface distinguishes all four funding states (1:1 match, partial match with pool or task limit, pool exhausted and direct funding).
+A visitor chooses photography, vaccination or sterilization. Planning costs are RM 45, RM 65 and RM 150 respectively. Visitors can offer RM 15, 30 or 65. A sponsor gets a capped RM 500 pool and an itemized ledger of each task it supported. Direct gifts remain available when a profile falls outside the matching group, when a donor covers the remaining task balance alone, or when the sponsor pool runs out. The interface separates funded tasks, 1:1 matches, partial matches (only when match > 0), direct completion (RM 0 match), exhausted pools and direct funding.
 
 The browser computes the risk that a historical listing like this one would lack a recorded adoption. Profiles at or above the training population's 75th risk percentile qualify for a ringgit-for-ringgit match, subject to open task balance and pool balance. Because the fitted Platt slope is positive, both Python and TypeScript apply the identical raw tree margin cutoff (`margin <= 0.438378`, the 25th margin percentile), guaranteeing 100% agreement across all 11,537 records and exact boundary ties regardless of runtime math library differences.
 
@@ -48,7 +48,7 @@ These retrospective associations cannot tell a rescuer what care to withhold, be
 
 ## A monthly budget for 1,000 active visitors
 
-Static educational hosting within free limits and local browser inference add USD 0.00 in serving charges, with an optimized WebP portrait keeping the entire static bundle near 1.2 MB. The sandbox collects RM 0. For a live pilot, a RM 90 monthly cloud allowance (~USD 20) budgets RM 45 for a serverless API tier, RM 30 for managed Postgres and RM 15 for logging and alerts. Payment processing assumes 3% plus RM 1 per donor gift and fee-free sponsor settlement. Each scenario's mean gift reflects realistic mixes of the RM 15, RM 30 and RM 65 buttons:
+Static educational hosting within free limits and local browser inference add USD 0.00 in serving charges, with a WebP portrait keeping the entire static bundle near 1.2 MB. The sandbox collects RM 0. For a live pilot at 1,000 MAU (~15,000 API calls/month, 10 to 80 ledger transactions, < 1 GB database), the RM 90 monthly cloud allowance (~USD 20.50 at RM 4.40/USD) budgets USD 10 (RM 45) for a paid serverless API/webhook tier (e.g., Cloudflare Workers Paid USD 5 plus egress/email buffer), USD 7 (RM 30) for a starter managed Postgres instance (e.g., Render/Neon entry tier) and USD 3.50 (RM 15) for 1 GB log retention and uptime alerts. Payment processing assumes 3% plus RM 1 per donor gift and fee-free sponsor settlement. Each scenario's mean gift reflects realistic mixes of the RM 15, RM 30 and RM 65 buttons:
 
 | Scenario | Monthly assumptions, effective match and net funds for care |
 | --- | --- |

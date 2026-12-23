@@ -77,7 +77,13 @@ export function simulate(type: number) {
   });
 }
 
-export type MatchState = "full" | "partial" | "exhausted" | "direct";
+export type MatchState =
+  | "funded"
+  | "full"
+  | "partial"
+  | "direct_completion"
+  | "exhausted"
+  | "direct";
 export type MatchLimit = "pool" | "task" | null;
 
 export type Entry = Attempt & {
@@ -122,12 +128,17 @@ export function quote(
 
   let matchState: MatchState;
   let matchLimit: MatchLimit = null;
-  if (!eligible) {
+  if (due <= 0) {
+    matchState = "funded";
+  } else if (!eligible) {
     matchState = "direct";
   } else if (balance <= 0) {
     matchState = "exhausted";
     matchLimit = "pool";
-  } else if (due > 0 && paid > 0 && match < paid) {
+  } else if (paid > 0 && match === 0) {
+    matchState = "direct_completion";
+    matchLimit = "task";
+  } else if (paid > 0 && match > 0 && match < paid) {
     matchState = "partial";
     matchLimit = balance < paid && balance <= Math.max(0, due - paid)
       ? "pool"

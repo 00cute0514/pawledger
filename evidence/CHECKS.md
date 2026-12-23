@@ -17,7 +17,7 @@ All results below concern a local, CPU-only run. No payment, live deployment, co
 | Final matching pool | Exact raw tree margin cutoff `margin <= 0.43837753043233507` (equivalent to inclusive risk cutoff `0.401956609` because Platt slope > 0). 2,885 of 11,537 records qualify identically across Python, Node 26 and Chromium, including boundary tie row 4,982 (zero-based 4981). |
 | Python against TypeScript | 1,300 edit comparisons (max abs diff `2.220446049250313e-16`), boundary row 4,982 and neighbors bit-exact on raw margin, plus full 11,537-row eligibility bitset SHA-256 parity and match quote parity. |
 | Guard and Ledger parity | Single shared approval function (`evaluateDecision`) verified across all 4 traffic patterns (96 events): Regular 0/24 blocked, Rapid burst 21/24, RM 1 spam 24/24 (22 risk-flagged, 24 invalid amount), Repeated amount 21/24. |
-| Bundle and notices | Total `dist` size 1,284,145 bytes (1.22 MB; optimized 799 KB WebP portrait saved 78.8% vs 3.78 MB PNG). `dist/THIRD_PARTY_NOTICES.txt` (16,598 bytes) bundles full MIT/ISC/SIL OFL 1.1 texts and is cached offline by `sw.js`. |
+| Bundle and notices | Total `dist` size 1,283,918 bytes (1.22 MiB; lossy VP8 WebP portrait 799,076 bytes saved 78.84% vs 3.78 MB PNG, visually inspected at 1:1). `dist/THIRD_PARTY_NOTICES.txt` (16,598 bytes) bundles full MIT/ISC/SIL OFL 1.1 texts and is cached offline by `sw.js`. |
 | Test commands | Python `pytest -v ml` 7/7 passed, `vitest run --reporter=verbose` 14/14 passed, `tsc --noEmit`, `vite build` (1,748 modules) and `node sw.mjs` passed. |
 
 The [notebook](../notebook/petfinder_ai_fur_good.ipynb) shows all baselines, including the difference between a hard majority and training prevalence. See the [full report](../src/ml/report.json) for fold results, subgroup errors, feature permutation and cost assumptions (including realistic RM 15/30/65 button mixes and Optimistic's 13.89% effective match rate under the RM 500 cap).
@@ -33,7 +33,7 @@ The matrix ran on the production output in a dedicated ego-browser space. The br
 | 390 x 844 | 0 px and 0 px on both paths (including 3+ and 9+ paged receipts, single-line pager) |
 
 The [test](../tests/verify.mjs) verifies:
-- All 4 matching states (1:1 match, partial match by task and by pool, pool exhausted, direct funding)
+- All funding states: `Task funded` (after completion), `1:1 Match available`, `Partial match` (only when `match > 0` and capped by task or pool), `Direct completion` (RM 0 match when donor covers remaining balance), `Pool exhausted`, and `Direct funding`
 - Receipt #1 showing `RM 30 of RM 45` and `RM 15 remaining`
 - `Funded / View ledger` opening the exact completed receipt (#2, RM 45) and synchronized page even with trailing blocked logs, plus pagination-to-selection sync and back-navigation sync
 - All 4 Guard patterns matching live Ledger rules

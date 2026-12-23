@@ -197,6 +197,21 @@ test("four funding states: full, partial (task & pool), exhausted, and direct", 
   expect(partialTask.matchLimit).toBe("task");
   expect([partialTask.paid, partialTask.match]).toEqual([30, 15]);
 
+  // 2a-direct. Direct completion when donor covers full remaining balance (RM 65 -> RM 45, match 0)
+  const directCover = quote([], "A", profiles[0], 0, 65);
+  expect(directCover.matchState).toBe("direct_completion");
+  expect([directCover.paid, directCover.match]).toEqual([45, 0]);
+
+  // After RM 15 + RM 15, remaining RM 15 covered by RM 15 gift is direct_completion, then funded
+  const taskLog: Entry[] = [record([], "A", profiles[0], 0, { at: 0, amount: 15 })];
+  const closingQuote = quote(taskLog, "A", profiles[0], 0, 15);
+  expect(closingQuote.matchState).toBe("direct_completion");
+  expect([closingQuote.paid, closingQuote.match]).toEqual([15, 0]);
+  taskLog.push(record(taskLog, "A", profiles[0], 0, { at: 15000, amount: 15 }));
+  const fundedQuote = quote(taskLog, "A", profiles[0], 0, 15);
+  expect(fundedQuote.matchState).toBe("funded");
+  expect([fundedQuote.paid, fundedQuote.match, fundedQuote.due]).toEqual([0, 0, 0]);
+
   // 2b & 3. Partial match capped by remaining pool, then exhausted pool
   const log: Entry[] = [];
   for (let i = 0; i < 7; i++) {
